@@ -1,5 +1,6 @@
 var NAVTREEINDEX37 =
 {
+"structaw_1_1smlq__sfw_1_1core_1_1PendingConfirmation.html#aef4c1a191d4545bf4477895dddbae56e":[45,0,0,0,3,58,5],
 "structaw_1_1smlq__sfw_1_1core_1_1PendingConfirmation.html#aef4c1a191d4545bf4477895dddbae56e":[47,0,0,0,3,58,5],
 "structaw_1_1smlq__sfw_1_1core_1_1PendingConfirmationView.html":[45,0,0,0,3,59],
 "structaw_1_1smlq__sfw_1_1core_1_1PendingConfirmationView.html":[47,0,0,0,3,59],
@@ -248,6 +249,5 @@ var NAVTREEINDEX37 =
 "structaw_1_1smlq__sfw_1_1core_1_1ToolSpec.html#ab9651015e7185d01855666051fd1584d":[45,0,0,0,3,86,0],
 "structaw_1_1smlq__sfw_1_1core_1_1ToolSpec.html#ab9651015e7185d01855666051fd1584d":[47,0,0,0,3,86,0],
 "structaw_1_1smlq__sfw_1_1core_1_1ToolSpec.html#ae24304365f5d73811f93aae523663c30":[45,0,0,0,3,86,1],
-"structaw_1_1smlq__sfw_1_1core_1_1ToolSpec.html#ae24304365f5d73811f93aae523663c30":[47,0,0,0,3,86,1],
-"structaw_1_1smlq__sfw_1_1core_1_1TurnStep.html":[45,0,0,0,3,87]
+"structaw_1_1smlq__sfw_1_1core_1_1ToolSpec.html#ae24304365f5d73811f93aae523663c30":[47,0,0,0,3,86,1]
 };

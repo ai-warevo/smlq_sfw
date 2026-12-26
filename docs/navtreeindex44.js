@@ -1,5 +1,6 @@
 var NAVTREEINDEX44 =
 {
+"structaw_1_1smlq__sfw_1_1tools_1_1McpToolEntry.html":[45,0,0,0,9,7],
 "structaw_1_1smlq__sfw_1_1tools_1_1McpToolEntry.html":[47,0,0,0,9,7],
 "structaw_1_1smlq__sfw_1_1tools_1_1McpToolEntry.html#ac6d3af80db5f517b88a89a6cb14b0595":[45,0,0,0,9,7,0],
 "structaw_1_1smlq__sfw_1_1tools_1_1McpToolEntry.html#ac6d3af80db5f517b88a89a6cb14b0595":[47,0,0,0,9,7,0],
@@ -248,6 +249,5 @@ var NAVTREEINDEX44 =
 "structchannel__tg__test_1_1RecordingTelemetry.html#a09462799773aa93bfdf4bcc782af4bde":[45,0,1,6,13],
 "structchannel__tg__test_1_1RecordingTelemetry.html#a09462799773aa93bfdf4bcc782af4bde":[47,0,1,6,13],
 "structchannel__tg__test_1_1RecordingTelemetry.html#a2d261769780220fd6aeab4c48674e187":[45,0,1,6,12],
-"structchannel__tg__test_1_1RecordingTelemetry.html#a2d261769780220fd6aeab4c48674e187":[47,0,1,6,12],
-"structchannel__tg__test_1_1RecordingTelemetry.html#a2eb02f32096bdae5480b5928e49a3f90":[45,0,1,6,19]
+"structchannel__tg__test_1_1RecordingTelemetry.html#a2d261769780220fd6aeab4c48674e187":[47,0,1,6,12]
 };

@@ -1,5 +1,6 @@
 var NAVTREEINDEX43 =
 {
+"structaw_1_1smlq__sfw_1_1telemetry_1_1MetricsServer_1_1Pages.html#a6e45405a37c75395664832cd303bf9d8":[45,0,0,0,8,8,0,0],
 "structaw_1_1smlq__sfw_1_1telemetry_1_1MetricsServer_1_1Pages.html#a6e45405a37c75395664832cd303bf9d8":[47,0,0,0,8,8,0,0],
 "structaw_1_1smlq__sfw_1_1telemetry_1_1ReadinessAnswer.html":[45,0,0,0,8,9],
 "structaw_1_1smlq__sfw_1_1telemetry_1_1ReadinessAnswer.html":[47,0,0,0,8,9],
@@ -248,6 +249,5 @@ var NAVTREEINDEX43 =
 "structaw_1_1smlq__sfw_1_1tools_1_1McpRoute.html#a90af46ca52a638ccbcd313a249c47aa0":[45,0,0,0,9,6,1],
 "structaw_1_1smlq__sfw_1_1tools_1_1McpRoute.html#a90af46ca52a638ccbcd313a249c47aa0":[47,0,0,0,9,6,1],
 "structaw_1_1smlq__sfw_1_1tools_1_1McpRoute.html#aee2f5b1efc1a594f74be64bfdff07292":[45,0,0,0,9,6,2],
-"structaw_1_1smlq__sfw_1_1tools_1_1McpRoute.html#aee2f5b1efc1a594f74be64bfdff07292":[47,0,0,0,9,6,2],
-"structaw_1_1smlq__sfw_1_1tools_1_1McpToolEntry.html":[45,0,0,0,9,7]
+"structaw_1_1smlq__sfw_1_1tools_1_1McpRoute.html#aee2f5b1efc1a594f74be64bfdff07292":[47,0,0,0,9,6,2]
 };

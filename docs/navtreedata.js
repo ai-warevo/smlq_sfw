@@ -473,14 +473,14 @@ var NAVTREEINDEX =
 "metrics__http__test_8cpp.html",
 "namespaceaw_1_1smlq__sfw_1_1brain.html#a96ddb28d0250fbf507a4a3247fbc1c4d",
 "namespaceaw_1_1smlq__sfw_1_1channel__tg.html#a55b6bedcf662c131f2ca0202ccc1b130a47d7addae8ac5260af8e7f1af7f2125d",
-"namespaceaw_1_1smlq__sfw_1_1core.html#a602604aaf19779692916958e917fc9fa",
-"namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda95c2136bcb7e8a87036de974a28dd2f0",
-"namespaceaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing.html#ae1c9dc3b07fc5f9fe6860bbed50a3b4f",
-"namespaceaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations.html#a4b95be3213d4a433dbc90be35230f6c7",
-"namespaceaw_1_1smlq__sfw_1_1tools.html#ada4c09a3b8c52767b685a67860e8539b",
-"posix_2env_8cpp.html",
-"sqlite__memory__store_8cpp.html",
-"structFixture.html#a5a1d69fe17fabff92fdf96234a98972e",
+"namespaceaw_1_1smlq__sfw_1_1core.html#a5e687799b5431c60fa5950df1ceb6b32",
+"namespaceaw_1_1smlq__sfw_1_1core.html#ae1b85e86dd0fd4747486e863772ad2eda8e3c648b8e9ab6298f3419daecb13664",
+"namespaceaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1testing.html#add329f86c5f2400ac8aa59f7d6eb9510",
+"namespaceaw_1_1smlq__sfw_1_1infra_1_1storage_1_1migrations.html#a49bfa81dc702bfacadbaf42a3fd0a8f9",
+"namespaceaw_1_1smlq__sfw_1_1tools.html#ac3085830b330527cc133399665adb27d",
+"posix_2console__utf8_8cpp_source.html",
+"sqlite__deferred__turn__store_8hpp_source.html",
+"structFixture.html#a4e4ef10e6b29605cac56782e0751aa59",
 "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeStore.html#a88c3cb0fd09dbd35996563ea74877b4a",
 "structaw_1_1smlq__sfw_1_1brain_1_1AttitudeState.html#a9976b9ff43adb936231038a26c5a825f",
 "structaw_1_1smlq__sfw_1_1brain_1_1facts__testing_1_1FactsTelemetry.html#a1a4ce92705e2561815c61aa542375fcf",
@@ -499,10 +499,10 @@ var NAVTREEINDEX =
 "structaw_1_1smlq__sfw_1_1tools_1_1McpToolEntry.html",
 "structchannel__tg__test_1_1RecordingTelemetry.html#a2eb02f32096bdae5480b5928e49a3f90",
 "structtools__test_1_1FakeMcpClient.html#ae2cc3d60519be1240e3ebfe5a16c7999",
-"take__photo_8cpp_source.html",
-"test__management__contacts_8cpp.html#aea2ed946f63109d4c6ac4ecda3191cc4",
-"test__prompt__web_8cpp.html#ab446a617b9de9dadaedb1ac80e9f07ab",
-"turn_8hpp.html"
+"take__photo_8cpp.html",
+"test__management__contacts_8cpp.html#abbc02a6ab67227b08157b79f2b994561",
+"test__prompt__web_8cpp.html#a326a526bf5b6d6da84eadb4c6b453b16",
+"tts__test_8cpp.html"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

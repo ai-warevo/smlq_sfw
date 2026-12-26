@@ -1,5 +1,6 @@
 var NAVTREEINDEX27 =
 {
+"sqlite__deferred__turn__store_8hpp_source.html":[48,0,5,2,6,1,13],
 "sqlite__memory__store_8cpp.html":[48,0,5,2,6,1,14],
 "sqlite__memory__store_8cpp_source.html":[48,0,5,2,6,1,14],
 "sqlite__memory__store_8hpp.html":[48,0,5,2,6,1,15],
@@ -248,6 +249,5 @@ var NAVTREEINDEX27 =
 "structFixture.html#a34753b03d7acac55f8490282263f24ed":[47,0,20,46],
 "structFixture.html#a3f1caf58acf64b0a3a67a6fd7a963fe0":[47,0,20,11],
 "structFixture.html#a3fafc77136b883937fe990cbd9ec5c7e":[47,0,20,44],
-"structFixture.html#a401e9d96a56dbb2a0c7d9b440297c1ad":[47,0,20,8],
-"structFixture.html#a4e4ef10e6b29605cac56782e0751aa59":[47,0,20,56]
+"structFixture.html#a401e9d96a56dbb2a0c7d9b440297c1ad":[47,0,20,8]
 };

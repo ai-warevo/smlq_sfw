@@ -1,5 +1,6 @@
 var NAVTREEINDEX38 =
 {
+"structaw_1_1smlq__sfw_1_1core_1_1TurnStep.html":[45,0,0,0,3,87],
 "structaw_1_1smlq__sfw_1_1core_1_1TurnStep.html":[47,0,0,0,3,87],
 "structaw_1_1smlq__sfw_1_1core_1_1TurnStep.html#a017e05b5469963a0b3cbd28e15980062":[45,0,0,0,3,87,1],
 "structaw_1_1smlq__sfw_1_1core_1_1TurnStep.html#a017e05b5469963a0b3cbd28e15980062":[47,0,0,0,3,87,1],
@@ -248,6 +249,5 @@ var NAVTREEINDEX38 =
 "structaw_1_1smlq__sfw_1_1core_1_1events_1_1MediaTextEvent.html":[45,0,0,0,3,2,1],
 "structaw_1_1smlq__sfw_1_1core_1_1events_1_1MediaTextEvent.html":[47,0,0,0,3,2,1],
 "structaw_1_1smlq__sfw_1_1core_1_1events_1_1MediaTextEvent.html#a1564f0d8aed7345a9f5580726ebce54e":[45,0,0,0,3,2,1,2],
-"structaw_1_1smlq__sfw_1_1core_1_1events_1_1MediaTextEvent.html#a1564f0d8aed7345a9f5580726ebce54e":[47,0,0,0,3,2,1,2],
-"structaw_1_1smlq__sfw_1_1core_1_1events_1_1MediaTextEvent.html#a210fed56ce7f8d78380bf9776b9fb9d0":[45,0,0,0,3,2,1,6]
+"structaw_1_1smlq__sfw_1_1core_1_1events_1_1MediaTextEvent.html#a1564f0d8aed7345a9f5580726ebce54e":[47,0,0,0,3,2,1,2]
 };

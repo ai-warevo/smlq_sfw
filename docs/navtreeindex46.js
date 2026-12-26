@@ -1,5 +1,6 @@
 var NAVTREEINDEX46 =
 {
+"structtools__test_1_1FakeMcpClient.html#ae2cc3d60519be1240e3ebfe5a16c7999":[45,0,9,3,3],
 "structtools__test_1_1FakeMcpClient.html#ae2cc3d60519be1240e3ebfe5a16c7999":[47,0,8,3,3],
 "structtools__test_1_1FakeMcpClient.html#ae6e8e1471ab5243681babb783588d4b6":[45,0,9,3,4],
 "structtools__test_1_1FakeMcpClient.html#ae6e8e1471ab5243681babb783588d4b6":[47,0,8,3,4],
@@ -248,6 +249,5 @@ var NAVTREEINDEX46 =
 "structtools__test_1_1RecordingTelemetry.html#ad07528d3750a1ee83872cc5f61f48cef":[45,0,9,10,6],
 "structtools__test_1_1RecordingTelemetry.html#ad07528d3750a1ee83872cc5f61f48cef":[47,0,8,10,6],
 "structtools__test_1_1RecordingTelemetry.html#afc3fb06bfdeb60d12dfc75af970a82d5":[45,0,9,10,9],
-"structtools__test_1_1RecordingTelemetry.html#afc3fb06bfdeb60d12dfc75af970a82d5":[47,0,8,10,9],
-"take__photo_8cpp.html":[48,0,5,1,2,1,1,18]
+"structtools__test_1_1RecordingTelemetry.html#afc3fb06bfdeb60d12dfc75af970a82d5":[47,0,8,10,9]
 };
