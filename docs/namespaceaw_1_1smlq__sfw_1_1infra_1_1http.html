@@ -142,20 +142,32 @@ Enumerations</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:aa1a1f92e225f01f35879210c7170ea2c" id="r_aa1a1f92e225f01f35879210c7170ea2c"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1http_1_1IHttpTransport.html">IHttpTransport</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aa1a1f92e225f01f35879210c7170ea2c">make_curl_transport</a> (<a class="el" href="#af54e8f8fbea4af93dbd6bf28d418e4a5">steady_clock_fn</a> now)</td></tr>
+<tr class="memitem:abd7409d9eaedf2b532b2551372890415" id="r_abd7409d9eaedf2b532b2551372890415"><td class="memItemLeft">constexpr bool&#160;</td><td class="memItemRight"><a class="el" href="#abd7409d9eaedf2b532b2551372890415">is_public_ipv4</a> (std::uint8_t a, std::uint8_t b, std::uint8_t c) noexcept</td></tr>
+<tr class="memitem:ae18f663d6e94b9d5681bad0b925118ba" id="r_ae18f663d6e94b9d5681bad0b925118ba"><td class="memItemLeft">constexpr bool&#160;</td><td class="memItemRight"><a class="el" href="#ae18f663d6e94b9d5681bad0b925118ba">is_public_ipv6</a> (const std::array&lt; std::uint8_t, 16 &gt; &amp;bytes) noexcept</td></tr>
+<tr class="memitem:a2623276fd777bf28392479c573b3080b" id="r_a2623276fd777bf28392479c573b3080b"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a2623276fd777bf28392479c573b3080b">is_public_address</a> (const curl_sockaddr &amp;address) noexcept</td></tr>
 <tr class="memitem:a0f50554ca565351b59e9cc2779fb0485" id="r_a0f50554ca565351b59e9cc2779fb0485"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a0f50554ca565351b59e9cc2779fb0485">append_capped</a> (std::string &amp;body, const char *data, std::size_t count, std::size_t limit)</td></tr>
 <tr class="memitem:aaa8f33ef517e15b728c599d658df5211" id="r_aaa8f33ef517e15b728c599d658df5211"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aaa8f33ef517e15b728c599d658df5211">read_response_header</a> (std::string_view line, <a class="el" href="structaw_1_1smlq__sfw_1_1infra_1_1http_1_1ResponseHeaders.html">ResponseHeaders</a> &amp;headers)</td></tr>
 <tr class="memitem:aec2de3c02e9fca1f5a8612b0172661b0" id="r_aec2de3c02e9fca1f5a8612b0172661b0"><td class="memItemLeft">constexpr <a class="el" href="#ae20c9c77f8c5b92d99cfc012e5240bea">StreamDeadline</a>&#160;</td><td class="memItemRight"><a class="el" href="#aec2de3c02e9fca1f5a8612b0172661b0">stream_deadline</a> (std::chrono::milliseconds since_start, std::chrono::milliseconds since_last_chunk, bool got_first_chunk, std::chrono::milliseconds first_chunk_timeout, std::chrono::milliseconds idle_timeout) noexcept</td></tr>
+<tr class="memitem:a6a232297780823ff842f9faac5ddd0a0" id="r_a6a232297780823ff842f9faac5ddd0a0"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a6a232297780823ff842f9faac5ddd0a0">TEST_CASE</a> (&quot;http: a request that refuses non-public addresses opens no socket to a loopback listener&quot;, &quot;[http]&quot;)</td></tr>
+<tr class="memitem:ab394b69bc4e9a09d7efe4d261b9f3825" id="r_ab394b69bc4e9a09d7efe4d261b9f3825"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab394b69bc4e9a09d7efe4d261b9f3825">TEST_CASE</a> (&quot;http: an IPv4 address is public only outside the ranges that are not globally routable&quot;, &quot;[http]&quot;)</td></tr>
+<tr class="memitem:a3fa2d5cac09f3e1a9796f0f5a6bcf6ea" id="r_a3fa2d5cac09f3e1a9796f0f5a6bcf6ea"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a3fa2d5cac09f3e1a9796f0f5a6bcf6ea">TEST_CASE</a> (&quot;http: an IPv6 address is public unless it is unspecified, loopback, unique-local, link-local, site-local or &quot; &quot;multicast&quot;, &quot;[http]&quot;)</td></tr>
+<tr class="memitem:a0a887ef9f6db23b485108a35fd815749" id="r_a0a887ef9f6db23b485108a35fd815749"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a0a887ef9f6db23b485108a35fd815749">TEST_CASE</a> (&quot;http: the open-socket callback judges the address libcurl hands it by family and by its length&quot;, &quot;[http]&quot;)</td></tr>
 <tr class="memitem:a900e3fe5deb004f9f07cb7951a7962d9" id="r_a900e3fe5deb004f9f07cb7951a7962d9"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a900e3fe5deb004f9f07cb7951a7962d9">TEST_CASE</a> (&quot;http: the response body ceiling accepts what fits and refuses what crosses it&quot;, &quot;[http]&quot;)</td></tr>
 <tr class="memitem:a65b7eea2777514d403cacfc5c525d637" id="r_a65b7eea2777514d403cacfc5c525d637"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a65b7eea2777514d403cacfc5c525d637">TEST_CASE</a> (&quot;http: the response header parser keeps Location and Content-Type and ignores the rest&quot;, &quot;[http]&quot;)</td></tr>
 <tr class="memitem:aca22612dbc429d2e61f4f385df150a8c" id="r_aca22612dbc429d2e61f4f385df150a8c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aca22612dbc429d2e61f4f385df150a8c">TEST_CASE</a> (&quot;http: an <a class="el" href="test__llm_8cpp.html#a5f46fa3e44a0fe3f319a7daf0883ffd1">event</a> is dispatched <a class="el" href="test__management_8cpp.html#abc206cf8b97e2c18becf15cce3aebbeb">at</a> its blank line and a cut line waits for its rest&quot;, &quot;[http][sse]&quot;)</td></tr>
 <tr class="memitem:aaf7db4d8904df398d7a40f0fb3854a02" id="r_aaf7db4d8904df398d7a40f0fb3854a02"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aaf7db4d8904df398d7a40f0fb3854a02">TEST_CASE</a> (&quot;http: an <a class="el" href="test__llm_8cpp.html#a5f46fa3e44a0fe3f319a7daf0883ffd1">event</a> stream is bounded by the bytes fed, read or not&quot;, &quot;[http][sse]&quot;)</td></tr>
 <tr class="memitem:ad66f7e083f3b105f9537aacfd4937ff6" id="r_ad66f7e083f3b105f9537aacfd4937ff6"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad66f7e083f3b105f9537aacfd4937ff6">TEST_CASE</a> (&quot;http: a stream is cut by the first-chunk deadline before its first piece and by the idle one after&quot;, &quot;[http][stream]&quot;)</td></tr>
-<tr class="memitem:a3e5f13afa36169c62435498e3aa965df" id="r_a3e5f13afa36169c62435498e3aa965df"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a3e5f13afa36169c62435498e3aa965df">TEST_CASE</a> (&quot;http: a request starts <a class="el" href="test__management_8cpp.html#abc206cf8b97e2c18becf15cce3aebbeb">at</a> the transport's body ceiling&quot;, &quot;[http]&quot;)</td></tr>
+<tr class="memitem:a50178e55533057027904f90afe262550" id="r_a50178e55533057027904f90afe262550"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a50178e55533057027904f90afe262550">TEST_CASE</a> (&quot;http: a request starts <a class="el" href="test__management_8cpp.html#abc206cf8b97e2c18becf15cce3aebbeb">at</a> the transport's body ceiling and does not refuse addresses&quot;, &quot;[http]&quot;)</td></tr>
 <tr class="memitem:ad362ff549e3184acc6e7d47fef622efe" id="r_ad362ff549e3184acc6e7d47fef622efe"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad362ff549e3184acc6e7d47fef622efe">TEST_CASE</a> (&quot;http: a transport that cannot GET refuses the call and never sends a POST&quot;, &quot;[http]&quot;)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:ac6b2c8ab32578ec92df75df0e8e0cf2f" id="r_ac6b2c8ab32578ec92df75df0e8e0cf2f"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#ac6b2c8ab32578ec92df75df0e8e0cf2f">kMaxResponseBodyBytes</a> = 1U &lt;&lt; 20U</td></tr>
+<tr class="memitem:a031748eec2b2d4022061f14f14436d96" id="r_a031748eec2b2d4022061f14f14436d96"><td class="memItemLeft">constexpr std::string_view&#160;</td><td class="memItemRight"><a class="el" href="#a031748eec2b2d4022061f14f14436d96">kNonPublicAddress</a> = &quot;a non-public address&quot;</td></tr>
+<tr class="memitem:a4652ca617270c7e082d913ccb9d57e1e" id="r_a4652ca617270c7e082d913ccb9d57e1e"><td class="memItemLeft">constexpr unsigned int&#160;</td><td class="memItemRight"><a class="el" href="#a4652ca617270c7e082d913ccb9d57e1e">kIpv4AddressOffset</a> = 4</td></tr>
+<tr class="memitem:a7ceb4409ce8078319a1cceac99882454" id="r_a7ceb4409ce8078319a1cceac99882454"><td class="memItemLeft">constexpr unsigned int&#160;</td><td class="memItemRight"><a class="el" href="#a7ceb4409ce8078319a1cceac99882454">kIpv4AddressEnd</a> = 8</td></tr>
+<tr class="memitem:a2b762e3acfbf3a8b313e7531d1d58a06" id="r_a2b762e3acfbf3a8b313e7531d1d58a06"><td class="memItemLeft">constexpr unsigned int&#160;</td><td class="memItemRight"><a class="el" href="#a2b762e3acfbf3a8b313e7531d1d58a06">kIpv6AddressOffset</a> = 8</td></tr>
+<tr class="memitem:a89dd522f8b762e49ab83de79bcb806de" id="r_a89dd522f8b762e49ab83de79bcb806de"><td class="memItemLeft">constexpr unsigned int&#160;</td><td class="memItemRight"><a class="el" href="#a89dd522f8b762e49ab83de79bcb806de">kIpv6AddressEnd</a> = 24</td></tr>
 </table>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
 <a id="a4630d22e4c558ac74f754a67254398a3" name="a4630d22e4c558ac74f754a67254398a3"></a>
@@ -170,7 +182,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00090">90</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00099">99</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
 
 </div>
 </div>
@@ -262,6 +274,96 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a2623276fd777bf28392479c573b3080b" name="a2623276fd777bf28392479c573b3080b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2623276fd777bf28392479c573b3080b">&#9670;&#160;</a></span>is_public_address()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool aw::smlq_sfw::infra::http::is_public_address </td>
+          <td>(</td>
+          <td class="paramtype">const curl_sockaddr &amp;</td>          <td class="paramname"><span class="paramname"><em>address</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="public__address_8hpp_source.html#l00069">69</a> of file <a class="el" href="public__address_8hpp_source.html">public_address.hpp</a>.</p>
+
+</div>
+</div>
+<a id="abd7409d9eaedf2b532b2551372890415" name="abd7409d9eaedf2b532b2551372890415"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abd7409d9eaedf2b532b2551372890415">&#9670;&#160;</a></span>is_public_ipv4()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool aw::smlq_sfw::infra::http::is_public_ipv4 </td>
+          <td>(</td>
+          <td class="paramtype">std::uint8_t</td>          <td class="paramname"><span class="paramname"><em>a</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::uint8_t</td>          <td class="paramname"><span class="paramname"><em>b</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::uint8_t</td>          <td class="paramname"><span class="paramname"><em>c</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="public__address_8hpp_source.html#l00029">29</a> of file <a class="el" href="public__address_8hpp_source.html">public_address.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ae18f663d6e94b9d5681bad0b925118ba" name="ae18f663d6e94b9d5681bad0b925118ba"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae18f663d6e94b9d5681bad0b925118ba">&#9670;&#160;</a></span>is_public_ipv6()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool aw::smlq_sfw::infra::http::is_public_ipv6 </td>
+          <td>(</td>
+          <td class="paramtype">const std::array&lt; std::uint8_t, 16 &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>bytes</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="public__address_8hpp_source.html#l00041">41</a> of file <a class="el" href="public__address_8hpp_source.html">public_address.hpp</a>.</p>
+
+</div>
+</div>
 <a id="aa1a1f92e225f01f35879210c7170ea2c" name="aa1a1f92e225f01f35879210c7170ea2c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa1a1f92e225f01f35879210c7170ea2c">&#9670;&#160;</a></span>make_curl_transport()</h2>
 
@@ -285,7 +387,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="http__transport_8cpp_source.html#l00299">299</a> of file <a class="el" href="http__transport_8cpp_source.html">http_transport.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="http__transport_8cpp_source.html#l00336">336</a> of file <a class="el" href="http__transport_8cpp_source.html">http_transport.cpp</a>.</p>
 
 </div>
 </div>
@@ -358,8 +460,8 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="a3e5f13afa36169c62435498e3aa965df" name="a3e5f13afa36169c62435498e3aa965df"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3e5f13afa36169c62435498e3aa965df">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/7]</span></h2>
+<a id="a50178e55533057027904f90afe262550" name="a50178e55533057027904f90afe262550"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a50178e55533057027904f90afe262550">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[1/11]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -367,7 +469,7 @@ Variables</h2></td></tr>
         <tr>
           <td class="memname">aw::smlq_sfw::infra::http::TEST_CASE </td>
           <td>(</td>
-          <td class="paramtype">&quot;http: a request starts <a class="el" href="test__management_8cpp.html#abc206cf8b97e2c18becf15cce3aebbeb">at</a> the transport's body ceiling&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+          <td class="paramtype">&quot;http: a request starts <a class="el" href="test__management_8cpp.html#abc206cf8b97e2c18becf15cce3aebbeb">at</a> the transport's body ceiling and does not refuse addresses&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -377,12 +479,35 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="transport__contract__test_8cpp_source.html#l00032">32</a> of file <a class="el" href="transport__contract__test_8cpp_source.html">transport_contract_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="transport__contract__test_8cpp_source.html#l00034">34</a> of file <a class="el" href="transport__contract__test_8cpp_source.html">transport_contract_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a6a232297780823ff842f9faac5ddd0a0" name="a6a232297780823ff842f9faac5ddd0a0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6a232297780823ff842f9faac5ddd0a0">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/11]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::http::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;http: a request that refuses non-public addresses opens no socket to a loopback listener&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[http]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="opensocket__test_8cpp_source.html#l00084">84</a> of file <a class="el" href="opensocket__test_8cpp_source.html">opensocket_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="ad66f7e083f3b105f9537aacfd4937ff6" name="ad66f7e083f3b105f9537aacfd4937ff6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad66f7e083f3b105f9537aacfd4937ff6">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[2/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad66f7e083f3b105f9537aacfd4937ff6">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/11]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -405,7 +530,7 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a id="ad362ff549e3184acc6e7d47fef622efe" name="ad362ff549e3184acc6e7d47fef622efe"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad362ff549e3184acc6e7d47fef622efe">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[3/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad362ff549e3184acc6e7d47fef622efe">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/11]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -423,12 +548,12 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="transport__contract__test_8cpp_source.html#l00038">38</a> of file <a class="el" href="transport__contract__test_8cpp_source.html">transport_contract_test.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="transport__contract__test_8cpp_source.html#l00042">42</a> of file <a class="el" href="transport__contract__test_8cpp_source.html">transport_contract_test.cpp</a>.</p>
 
 </div>
 </div>
 <a id="aca22612dbc429d2e61f4f385df150a8c" name="aca22612dbc429d2e61f4f385df150a8c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aca22612dbc429d2e61f4f385df150a8c">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[4/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aca22612dbc429d2e61f4f385df150a8c">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/11]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -451,7 +576,7 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a id="aaf7db4d8904df398d7a40f0fb3854a02" name="aaf7db4d8904df398d7a40f0fb3854a02"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aaf7db4d8904df398d7a40f0fb3854a02">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[5/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aaf7db4d8904df398d7a40f0fb3854a02">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/11]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -478,8 +603,97 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="ab394b69bc4e9a09d7efe4d261b9f3825" name="ab394b69bc4e9a09d7efe4d261b9f3825"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab394b69bc4e9a09d7efe4d261b9f3825">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/11]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::http::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;http: an IPv4 address is public only outside the ranges that are not globally routable&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[http]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="public__address__test_8cpp_source.html#l00111">111</a> of file <a class="el" href="public__address__test_8cpp_source.html">public_address_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a3fa2d5cac09f3e1a9796f0f5a6bcf6ea" name="a3fa2d5cac09f3e1a9796f0f5a6bcf6ea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3fa2d5cac09f3e1a9796f0f5a6bcf6ea">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[8/11]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::http::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;http: an IPv6 address is public unless it is</td>          <td class="paramname"><span class="paramname"><em>unspecified</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">loopback</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unique-</td>          <td class="paramname"><span class="paramname"><em>local</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">link-</td>          <td class="paramname"><span class="paramname"><em>local</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">site-local or &quot; &quot;multicast&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[http]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="public__address__test_8cpp_source.html#l00167">167</a> of file <a class="el" href="public__address__test_8cpp_source.html">public_address_test.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a0a887ef9f6db23b485108a35fd815749" name="a0a887ef9f6db23b485108a35fd815749"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0a887ef9f6db23b485108a35fd815749">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[9/11]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">aw::smlq_sfw::infra::http::TEST_CASE </td>
+          <td>(</td>
+          <td class="paramtype">&quot;http: the open-socket callback judges the address libcurl hands it by family and by its length&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>[http]&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="public__address__test_8cpp_source.html#l00215">215</a> of file <a class="el" href="public__address__test_8cpp_source.html">public_address_test.cpp</a>.</p>
+
+</div>
+</div>
 <a id="a900e3fe5deb004f9f07cb7951a7962d9" name="a900e3fe5deb004f9f07cb7951a7962d9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a900e3fe5deb004f9f07cb7951a7962d9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[6/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a900e3fe5deb004f9f07cb7951a7962d9">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[10/11]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -502,7 +716,7 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a id="a65b7eea2777514d403cacfc5c525d637" name="a65b7eea2777514d403cacfc5c525d637"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a65b7eea2777514d403cacfc5c525d637">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[7/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a65b7eea2777514d403cacfc5c525d637">&#9670;&#160;</a></span>TEST_CASE() <span class="overload">[11/11]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -525,6 +739,102 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="a7ceb4409ce8078319a1cceac99882454" name="a7ceb4409ce8078319a1cceac99882454"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7ceb4409ce8078319a1cceac99882454">&#9670;&#160;</a></span>kIpv4AddressEnd</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned int aw::smlq_sfw::infra::http::kIpv4AddressEnd = 8</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="public__address_8hpp_source.html#l00059">59</a> of file <a class="el" href="public__address_8hpp_source.html">public_address.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a4652ca617270c7e082d913ccb9d57e1e" name="a4652ca617270c7e082d913ccb9d57e1e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4652ca617270c7e082d913ccb9d57e1e">&#9670;&#160;</a></span>kIpv4AddressOffset</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned int aw::smlq_sfw::infra::http::kIpv4AddressOffset = 4</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="public__address_8hpp_source.html#l00058">58</a> of file <a class="el" href="public__address_8hpp_source.html">public_address.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a89dd522f8b762e49ab83de79bcb806de" name="a89dd522f8b762e49ab83de79bcb806de"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a89dd522f8b762e49ab83de79bcb806de">&#9670;&#160;</a></span>kIpv6AddressEnd</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned int aw::smlq_sfw::infra::http::kIpv6AddressEnd = 24</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="public__address_8hpp_source.html#l00061">61</a> of file <a class="el" href="public__address_8hpp_source.html">public_address.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a2b762e3acfbf3a8b313e7531d1d58a06" name="a2b762e3acfbf3a8b313e7531d1d58a06"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2b762e3acfbf3a8b313e7531d1d58a06">&#9670;&#160;</a></span>kIpv6AddressOffset</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned int aw::smlq_sfw::infra::http::kIpv6AddressOffset = 8</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="public__address_8hpp_source.html#l00060">60</a> of file <a class="el" href="public__address_8hpp_source.html">public_address.hpp</a>.</p>
+
+</div>
+</div>
 <a id="ac6b2c8ab32578ec92df75df0e8e0cf2f" name="ac6b2c8ab32578ec92df75df0e8e0cf2f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac6b2c8ab32578ec92df75df0e8e0cf2f">&#9670;&#160;</a></span>kMaxResponseBodyBytes</h2>
 
@@ -546,6 +856,30 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00060">60</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a031748eec2b2d4022061f14f14436d96" name="a031748eec2b2d4022061f14f14436d96"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a031748eec2b2d4022061f14f14436d96">&#9670;&#160;</a></span>kNonPublicAddress</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string_view aw::smlq_sfw::infra::http::kNonPublicAddress = &quot;a non-public address&quot;</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="http__transport_8hpp_source.html#l00095">95</a> of file <a class="el" href="http__transport_8hpp_source.html">http_transport.hpp</a>.</p>
 
 </div>
 </div>

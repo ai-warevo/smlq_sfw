@@ -118,9 +118,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('http__transpor
 </div><!--header-->
 <div class="contents">
 
-<p>libcurl easy handle per call, POST or GET; the caller's headers and the redirect's Location; NOSIGNAL; deadline -&gt; http_timeout, a body past its cap -&gt; http_body_too_large; a stream's body read as it arrives and cut by its two extra deadlines, measured on the injected clock  
+<p>libcurl easy handle per call, POST or GET; the caller's headers and the redirect's Location; NOSIGNAL; deadline -&gt; http_timeout, a body past its cap -&gt; http_body_too_large, a non-public address refused at connect -&gt; http_unavailable with its one message; a stream's body read as it arrives and cut by its two extra deadlines, measured on the injected clock  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="http__transport_8hpp_source.html">http/http_transport.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="public__address_8hpp_source.html">public_address.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="response__body__cap_8hpp_source.html">response_body_cap.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="response__headers_8hpp_source.html">response_headers.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="stream__deadline_8hpp_source.html">stream_deadline.hpp</a>&quot;</code><br />
@@ -151,7 +152,7 @@ Functions</h2></td></tr>
 <tr class="memitem:aa1a1f92e225f01f35879210c7170ea2c" id="r_aa1a1f92e225f01f35879210c7170ea2c"><td class="memItemLeft">std::shared_ptr&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1infra_1_1http_1_1IHttpTransport.html">IHttpTransport</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1http.html#aa1a1f92e225f01f35879210c7170ea2c">aw::smlq_sfw::infra::http::make_curl_transport</a> (<a class="el" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1http.html#af54e8f8fbea4af93dbd6bf28d418e4a5">steady_clock_fn</a> now)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>libcurl easy handle per call, POST or GET; the caller's headers and the redirect's Location; NOSIGNAL; deadline -&gt; http_timeout, a body past its cap -&gt; http_body_too_large; a stream's body read as it arrives and cut by its two extra deadlines, measured on the injected clock </p>
+<div class="textblock"><p>libcurl easy handle per call, POST or GET; the caller's headers and the redirect's Location; NOSIGNAL; deadline -&gt; http_timeout, a body past its cap -&gt; http_body_too_large, a non-public address refused at connect -&gt; http_unavailable with its one message; a stream's body read as it arrives and cut by its two extra deadlines, measured on the injected clock </p>
 
 <p class="definition">Definition in file <a class="el" href="http__transport_8cpp_source.html">http_transport.cpp</a>.</p>
 </div></div><!-- contents -->

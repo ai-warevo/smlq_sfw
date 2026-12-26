@@ -118,10 +118,11 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('web__url_8cpp.
 </div><!--header-->
 <div class="contents">
 
-<p>WebUrl::parse — the address rule of the Web phase: the scheme, the authority and its port, the path and the query kept as written, and the fragment dropped.  
+<p>WebUrl::parse — the address rule of the Web phase: the scheme, the authority and its port, the path and the query kept as written, the fragment dropped, and no loopback host or IPv4 literal outside the globally routable space.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="web__url_8hpp_source.html">core/web/web_url.hpp</a>&quot;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;array&gt;</code><br />
 <code>#include &lt;cctype&gt;</code><br />
 <code>#include &lt;charconv&gt;</code><br />
 <code>#include &lt;ranges&gt;</code><br />
@@ -138,7 +139,7 @@ Namespaces</h2></td></tr>
 <tr class="memitem:aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3Aweb" id="r_aw_3A_3Asmlq_5Fsfw_3A_3Acore_3A_3Aweb"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core_1_1web.html">aw::smlq_sfw::core::web</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>WebUrl::parse — the address rule of the Web phase: the scheme, the authority and its port, the path and the query kept as written, and the fragment dropped. </p>
+<div class="textblock"><p>WebUrl::parse — the address rule of the Web phase: the scheme, the authority and its port, the path and the query kept as written, the fragment dropped, and no loopback host or IPv4 literal outside the globally routable space. </p>
 
 <p class="definition">Definition in file <a class="el" href="web__url_8cpp_source.html">web_url.cpp</a>.</p>
 </div></div><!-- contents -->

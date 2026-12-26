@@ -127,7 +127,7 @@ E2E-WEB-01 — A page becomes one bounded document, fetched once and counted</h2
 <li><b>Setup:</b> a page at <span class="tt"><a href="https://example.com/posts/1">https://example.com/posts/1</a></span> whose <span class="tt">&lt;title&gt;</span> is <span class="tt">A public page</span>, whose <span class="tt">rel=canonical</span> names <span class="tt"><a href="https://example.com/canonical">https://example.com/canonical</a></span>, with a <span class="tt">&lt;nav&gt;</span> and a <span class="tt">&lt;<a class="el" href="main_8cpp.html#a0ddf1224851353fc92bfbff6f499fa97">main</a>&gt;</span> of two paragraphs</li>
 <li><b>Action:</b> the caller fetches the address</li>
 <li><b>Assert:</b><ul>
-<li>action: one GET to the address, under the headers <span class="tt">User-Agent: smlq_sfw/&lt;version&gt;</span> and <span class="tt">Accept: text/html…</span>, with <span class="tt">max_body_bytes=4096</span> and the <span class="tt">7000</span> ms deadline; no POST</li>
+<li>action: one GET to the address, under the headers <span class="tt">User-Agent: smlq_sfw/&lt;version&gt;</span> and <span class="tt">Accept: text/html…</span>, with <span class="tt">max_body_bytes=4096</span>, the <span class="tt">7000</span> ms deadline and <span class="tt">refuse_non_public_addresses</span> set; no POST</li>
 <li>action: one document — title <span class="tt">A public page</span>, <span class="tt">source_url</span> the address asked for, <span class="tt">canonical_url</span> the canonical one, <span class="tt"><a class="el" href="test__prompt_8cpp.html#a1903a79385e56d3d3ea8af6a5a16a9f8">excerpt</a></span> the two paragraphs one line each, <span class="tt">fetched_at</span> between the call's start and its end</li>
 <li>metrics: <span class="tt">web_fetch_total{status="ok"} += 1</span>; <span class="tt">web_fetch_latency_seconds</span> observed once, <span class="tt">0.25</span>; <span class="tt">web_bytes += {body}</span></li>
 <li>log: one <span class="tt">Debug</span> line <span class="tt">web: fetched trace_id=0000000000000001 host=example.com documents=1</span>; no record carries the page's text, its title or its address</li>
@@ -138,11 +138,11 @@ E2E-WEB-01 — A page becomes one bounded document, fetched once and counted</h2
 E2E-WEB-02 — The address rule: a public HTTPS address is kept as written, and nothing else is one</h2>
 <ul>
 <li><b>Tag:</b> [auto-e2e] · drive=graph · source: <a class="el" href="md_docs_2CONFIGURATION.html#keys" title="Keys">CONFIGURATION § Keys</a>, <a class="el" href="md_docs_2EVENT__FLOW.html#a-web-document" title="A web document">EVENT_FLOW § A web document</a></li>
-<li><b>Setup:</b> the addresses <span class="tt"><a href="https://example.com">https://example.com</a></span>, <span class="tt">HTTPS://Feeds.Example.org:8443/rss/2024?all=1&amp;lang=ru#top</span>, and eighteen that break the rule — <span class="tt"><a href="http://">http://</a></span>, <span class="tt"><a href="ftp://">ftp://</a></span>, no scheme, a bare path, no host, userinfo, a port of <span class="tt">0</span>, <span class="tt">65536</span>, <span class="tt">x</span> or none, an IPv6 literal, a space, a newline, a tab, two ports, an underscore, a leading hyphen</li>
+<li><b>Setup:</b> the addresses <span class="tt"><a href="https://example.com">https://example.com</a></span>, <span class="tt">HTTPS://Feeds.Example.org:8443/rss/2024?all=1&amp;lang=ru#top</span>, <span class="tt"><a href="https://1.1.1.1/">https://1.1.1.1/</a></span>, and eighteen that break the rule — <span class="tt"><a href="http://">http://</a></span>, <span class="tt"><a href="ftp://">ftp://</a></span>, no scheme, a bare path, no host, userinfo, a port of <span class="tt">0</span>, <span class="tt">65536</span>, <span class="tt">x</span> or none, an IPv6 literal, a space, a newline, a tab, two ports, an underscore, a leading hyphen; <span class="tt">localhost</span> in any case; the IPv4 literals of every range that is not globally routable, in any spelling</li>
 <li><b>Action:</b> the caller parses each address</li>
 <li><b>Assert:</b><ul>
-<li>action: the first two parse — <span class="tt">str()</span> the text with the scheme in lower case and no fragment, <span class="tt">origin()</span> <span class="tt"><a href="https://host">https://host</a>[:port]</span>, <span class="tt">host()</span> the host as written; the rest are refused with the one rule <span class="tt">must be an <a href="https://">https://</a> URL with a DNS name or IPv4 host, an optional port 1-65535, and no userinfo, whitespace or control bytes</span></li>
-<li>action: no refusal carries the text — <span class="tt">secret</span> appears in none</li>
+<li>action: the first three parse — <span class="tt">str()</span> the text with the scheme in lower case and no fragment, <span class="tt">origin()</span> <span class="tt"><a href="https://host">https://host</a>[:port]</span>, <span class="tt">host()</span> the host as written; every other one is refused with the one rule <span class="tt">must be an <a href="https://">https://</a> URL with a DNS name or IPv4 host, an optional port 1-65535, and no userinfo, whitespace or control bytes</span></li>
+<li>action: the first public address on either side of each range parses; no refusal carries the text — <span class="tt">secret</span> in none</li>
 </ul>
 </li>
 </ul>
@@ -188,14 +188,14 @@ E2E-WEB-05 — A text at the cap is kept and one over it refused whole; the cap 
 E2E-WEB-06 — A redirect is followed on HTTPS and refused off it</h2>
 <ul>
 <li><b>Tag:</b> [auto-e2e] · drive=graph · source: <a class="el" href="md_docs_2EVENT__FLOW.html#a-web-document" title="A web document">EVENT_FLOW § A web document</a></li>
-<li><b>Setup:</b> four runs — a <span class="tt">301</span> to <span class="tt"><a href="https://www.example.com/posts/1/">https://www.example.com/posts/1/</a></span> then a page; a <span class="tt">302</span> to <span class="tt">/posts/2</span> then a page; a <span class="tt">302</span> to <span class="tt"><a href="http://example.com/posts/1">http://example.com/posts/1</a></span>; five <span class="tt">302</span>s</li>
+<li><b>Setup:</b> five runs — a <span class="tt">301</span> to <span class="tt"><a href="https://www.example.com/posts/1/">https://www.example.com/posts/1/</a></span> then a page; a <span class="tt">302</span> to <span class="tt">/posts/2</span> then a page; a <span class="tt">302</span> to <span class="tt"><a href="http://example.com/posts/1">http://example.com/posts/1</a></span>; a <span class="tt">302</span> to <span class="tt"><a href="https://127.0.0.1/posts/1">https://127.0.0.1/posts/1</a></span>; five <span class="tt">302</span>s</li>
 <li><b>Action:</b> the caller fetches <span class="tt"><a href="https://example.com/posts/1">https://example.com/posts/1</a></span> (the second run on the origin with port <span class="tt">8443</span>, the last <span class="tt"><a href="https://example.com/hop">https://example.com/hop</a></span>)</li>
 <li><b>Assert:</b><ul>
 <li>action: the first run makes two requests and its document's <span class="tt">canonical_url</span> is the final address, <span class="tt">source_url</span> the first; the second resolves <span class="tt">/posts/2</span> on <span class="tt"><a href="https://example.com:8443">https://example.com:8443</a></span></li>
-<li>action: the third makes one request and answers <span class="tt">web_content_rejected</span> — <span class="tt">a redirect off the public HTTPS
-    address rule</span>; the fourth makes four requests and answers <span class="tt">web_fetch_fail</span> — <span class="tt">too many redirects</span></li>
-<li>metrics: <span class="tt">rejected</span> then <span class="tt">error</span> for the last two runs</li>
-<li>log: no record of the third run carries the redirect's address</li>
+<li>action: the third and the fourth make one request each and answer <span class="tt">web_content_rejected</span> — <span class="tt">a redirect off the
+    public HTTPS address rule</span>; the fifth makes four requests and answers <span class="tt">web_fetch_fail</span> — <span class="tt">too many redirects</span></li>
+<li>metrics: <span class="tt">rejected</span> twice, then <span class="tt">error</span>, for the last three runs</li>
+<li>log: no record of the third or the fourth run carries the redirect's address</li>
 </ul>
 </li>
 </ul>
@@ -239,16 +239,16 @@ E2E-WEB-09 — Page text is data: an instruction or a closing tag in it is kept 
 </ul>
 </li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="e2e-web-10--an-address-that-is-not-public-https-is-refused-before-any-request"></a>
-E2E-WEB-10 — An address that is not public HTTPS is refused before any request</h2>
+<h2 class="doxsection"><a class="anchor" id="e2e-web-10--an-address-that-is-not-public-https-or-resolves-to-a-private-one-is-refused-by-the-rule-or-at-connect"></a>
+E2E-WEB-10 — An address that is not public HTTPS, or resolves to a private one, is refused by the rule or at connect</h2>
 <ul>
 <li><b>Tag:</b> [auto-e2e] · drive=graph · source: <a class="el" href="md_docs_2EVENT__FLOW.html#a-web-document" title="A web document">EVENT_FLOW § A web document</a></li>
-<li><b>Setup:</b> the address <span class="tt"><a href="http://example.com/posts/1">http://example.com/posts/1</a></span></li>
-<li><b>Action:</b> the caller fetches the address</li>
+<li><b>Setup:</b> <span class="tt"><a href="http://example.com/posts/1">http://example.com/posts/1</a></span>; <span class="tt"><a href="https://127.0.0.1/posts/1">https://127.0.0.1/posts/1</a></span>, a page behind it; <span class="tt"><a href="https://example.com/posts/1">https://example.com/posts/1</a></span></li>
+<li><b>Action:</b> the caller fetches each address, the last through a transport that fails <span class="tt">a non-public address</span></li>
 <li><b>Assert:</b><ul>
-<li>action: <span class="tt">web_content_rejected</span> whose message starts with <span class="tt">must be an <a href="https://">https://</a> URL</span>; no request reached the transport</li>
-<li>metrics: <span class="tt">web_fetch_total{status="rejected"} += 1</span>; no latency observed; <span class="tt">web_bytes</span> unchanged</li>
-<li>log: one <span class="tt">Warn</span> line <span class="tt">WEB_CONTENT_REJECTED trace_id=0000000000000001</span> naming the rule and never the address</li>
+<li>action: <span class="tt">web_content_rejected</span> — <span class="tt">must be an <a href="https://">https://</a> URL…</span> and no request made, or <span class="tt">a non-public address</span> after one</li>
+<li>metrics: <span class="tt">web_fetch_total{status="rejected"} += 1</span> per run; a latency for the last run alone; <span class="tt">web_bytes</span> unchanged</li>
+<li>log: one <span class="tt">Warn</span> line <span class="tt">WEB_CONTENT_REJECTED trace_id=0000000000000001</span> per run — the rule, or <span class="tt">a non-public address</span>; never a refused address</li>
 </ul>
 </li>
 </ul>

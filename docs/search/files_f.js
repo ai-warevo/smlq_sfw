@@ -39,5 +39,7 @@ var searchData=
   ['provider_5ffallthrough_2ehpp_36',['provider_fallthrough.hpp',['../provider__fallthrough_8hpp.html',1,'']]],
   ['provider_5ftest_2ecpp_37',['provider_test.cpp',['../provider__test_8cpp.html',1,'']]],
   ['provider_5fusage_5ftest_2ecpp_38',['provider_usage_test.cpp',['../provider__usage__test_8cpp.html',1,'']]],
-  ['providers_2emd_39',['providers.md',['../providers_8md.html',1,'']]]
+  ['providers_2emd_39',['providers.md',['../providers_8md.html',1,'']]],
+  ['public_5faddress_2ehpp_40',['public_address.hpp',['../public__address_8hpp.html',1,'']]],
+  ['public_5faddress_5ftest_2ecpp_41',['public_address_test.cpp',['../public__address__test_8cpp.html',1,'']]]
 ];
