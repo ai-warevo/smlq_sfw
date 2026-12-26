@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-23 15:43:03</td>
+      <td>2026-12-26 10:35:33</td>
     </tr>
   </table>
 </div>
@@ -82,7 +82,7 @@
     <tr><td><a href="#l97">aw::smlq_sfw::infra::speech::SpeechCache::SpeechCache(std::filesystem::__cxx11::path, unsigned long, unsigned long, std::shared_ptr&lt;aw::smlq_sfw::core::ITelemetry&gt;) (line 97)</a></td><td>called 40 times, returned 40 times</td><td>59.0%</td></tr>
     <tr><td><a href="#l182">aw::smlq_sfw::infra::speech::SpeechCache::bytes() const (line 182)</a></td><td>called 13 times, returned 13 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l189">aw::smlq_sfw::infra::speech::SpeechCache::entries() const (line 189)</a></td><td>called 100 times, returned 100 times</td><td>68.0%</td></tr>
-    <tr><td><a href="#l202">aw::smlq_sfw::infra::speech::SpeechCache::entries() const::{lambda(aw::smlq_sfw::infra::speech::SpeechCache::Entry const&amp;)#1}::operator()(aw::smlq_sfw::infra::speech::SpeechCache::Entry const&amp;) const (line 202)</a></td><td>called 254 times, returned 254 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l202">aw::smlq_sfw::infra::speech::SpeechCache::entries() const::{lambda(aw::smlq_sfw::infra::speech::SpeechCache::Entry const&amp;)#1}::operator()(aw::smlq_sfw::infra::speech::SpeechCache::Entry const&amp;) const (line 202)</a></td><td>called 244 times, returned 244 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l109">aw::smlq_sfw::infra::speech::SpeechCache::find(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;) (line 109)</a></td><td>called 33 times, returned 33 times</td><td>44.0%</td></tr>
     <tr><td><a href="#l206">aw::smlq_sfw::infra::speech::SpeechCache::fit(std::vector&lt;aw::smlq_sfw::infra::speech::SpeechCache::Entry, std::allocator&lt;aw::smlq_sfw::infra::speech::SpeechCache::Entry&gt; &gt; const&amp;, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;) (line 206)</a></td><td>called 65 times, returned 65 times</td><td>64.0%</td></tr>
     <tr><td><a href="#l228">aw::smlq_sfw::infra::speech::SpeechCache::path_of[abi:cxx11](std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;) const (line 228)</a></td><td>called 56 times, returned 56 times</td><td>65.0%</td></tr>
@@ -1904,7 +1904,7 @@
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">354</td>
+      <td class="linecount coveredLine">344</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">ranges</span><span class="o">::</span><span class="n">sort</span><span class="p">(</span><span class="n">found</span><span class="p">,</span><span class="w"> </span><span class="p">{},</span><span class="w"> </span><span class="p">[](</span><span class="k">const</span><span class="w"> </span><span class="n">Entry</span><span class="o">&amp;</span><span class="w"> </span><span class="n">entry</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">tie</span><span class="p">(</span><span class="n">entry</span><span class="p">.</span><span class="n">written</span><span class="p">,</span><span class="w"> </span><span class="n">entry</span><span class="p">.</span><span class="n">name</span><span class="p">);</span><span class="w"> </span><span class="p">});</span></td>
     </tr>
     <tr class="source-line">

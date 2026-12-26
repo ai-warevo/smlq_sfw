@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-23 15:43:03</td>
+      <td>2026-12-26 10:35:33</td>
     </tr>
   </table>
 </div>
@@ -53,9 +53,9 @@
     </tr>
     <tr>
       <th scope="row">Branches:</th>
-      <td>119</td>
+      <td>118</td>
       <td>165</td>
-      <td class="coverage-low">72.1%</td>
+      <td class="coverage-low">71.5%</td>
     </tr>
   </table>
 </div>
@@ -79,9 +79,9 @@
     <tr><td><a href="#l179">aw::smlq_sfw::app::wiring::BackupJob::run(aw::tpl::threading::CancellationToken) (line 179)</a></td><td>called 21 times, returned 21 times</td><td>46.0%</td></tr>
     <tr><td><a href="#l193">aw::smlq_sfw::app::wiring::BackupJob::take_backup(std::chrono::time_point&lt;std::chrono::_V2::system_clock, std::chrono::duration&lt;long, std::ratio&lt;1l, 1000000000l&gt; &gt; &gt;) (line 193)</a></td><td>called 7 times, returned 7 times</td><td>58.0%</td></tr>
     <tr><td><a href="#l93">aw::smlq_sfw::app::wiring::available_space(std::filesystem::__cxx11::path const&amp;) (line 93)</a></td><td>called 5 times, returned 5 times</td><td>75.0%</td></tr>
-    <tr><td><a href="#l147">aw::smlq_sfw::app::wiring::latest_backup_time(std::filesystem::__cxx11::path const&amp;) (line 147)</a></td><td>called 15 times, returned 15 times</td><td>73.0%</td></tr>
+    <tr><td><a href="#l147">aw::smlq_sfw::app::wiring::latest_backup_time(std::filesystem::__cxx11::path const&amp;) (line 147)</a></td><td>called 15 times, returned 15 times</td><td>72.0%</td></tr>
     <tr><td><a href="#l100">aw::smlq_sfw::app::wiring::rotate_backups(std::filesystem::__cxx11::path const&amp;, std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;, unsigned long, unsigned long) (line 100)</a></td><td>called 5 times, returned 5 times</td><td>73.0%</td></tr>
-    <tr><td><a href="#l119">aw::smlq_sfw::app::wiring::rotate_backups(std::filesystem::__cxx11::path const&amp;, std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;, unsigned long, unsigned long)::{lambda(aw::smlq_sfw::app::wiring::(anonymous namespace)::BackupFile const&amp;, aw::smlq_sfw::app::wiring::(anonymous namespace)::BackupFile const&amp;)#1}::operator()(aw::smlq_sfw::app::wiring::(anonymous namespace)::BackupFile const&amp;, aw::smlq_sfw::app::wiring::(anonymous namespace)::BackupFile const&amp;) const (line 119)</a></td><td>called 135 times, returned 135 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l119">aw::smlq_sfw::app::wiring::rotate_backups(std::filesystem::__cxx11::path const&amp;, std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;, unsigned long, unsigned long)::{lambda(aw::smlq_sfw::app::wiring::(anonymous namespace)::BackupFile const&amp;, aw::smlq_sfw::app::wiring::(anonymous namespace)::BackupFile const&amp;)#1}::operator()(aw::smlq_sfw::app::wiring::(anonymous namespace)::BackupFile const&amp;, aw::smlq_sfw::app::wiring::(anonymous namespace)::BackupFile const&amp;) const (line 119)</a></td><td>called 133 times, returned 133 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l122">aw::smlq_sfw::app::wiring::rotate_backups(std::filesystem::__cxx11::path const&amp;, std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;, unsigned long, unsigned long)::{lambda(std::filesystem::__cxx11::path const&amp;)#1}::operator()(std::filesystem::__cxx11::path const&amp;) const (line 122)</a></td><td>called 12 times, returned 12 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l81">std::chrono::time_point&lt;std::chrono::_V2::system_clock, std::chrono::duration&lt;long, std::ratio&lt;1l, 1000000000l&gt; &gt; &gt; aw::smlq_sfw::app::wiring::(anonymous namespace)::as_system_time&lt;std::filesystem::__file_clock&gt;(std::filesystem::__file_clock::time_point const&amp;) (line 81)</a></td><td>called 2 times, returned 2 times</td><td>100.0%</td></tr>
   </table>
@@ -1105,11 +1105,11 @@
         <summary class="linebranchSummary">2/2</summary>
         <div class="linebranchContents">
           <div class="takenBranch">&check; Branch 1 taken 5 times.</div>
-          <div class="takenBranch">&check; Branch 4 taken 135 times.</div>
+          <div class="takenBranch">&check; Branch 4 taken 133 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">140</td>
+      <td class="linecount coveredLine">138</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">ranges</span><span class="o">::</span><span class="n">sort</span><span class="p">(</span><span class="n">backups</span><span class="p">,</span><span class="w"> </span><span class="p">[](</span><span class="k">const</span><span class="w"> </span><span class="n">BackupFile</span><span class="o">&amp;</span><span class="w"> </span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">BackupFile</span><span class="o">&amp;</span><span class="w"> </span><span class="n">right</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">left</span><span class="p">.</span><span class="n">day</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">right</span><span class="p">.</span><span class="n">day</span><span class="p">;</span><span class="w"> </span><span class="p">});</span></td>
     </tr>
     <tr class="source-line">
@@ -1539,15 +1539,15 @@
       <td class="lineno"><a id="l162" href="#l162">162</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
-        <summary class="linebranchSummary">6/7</summary>
+        <summary class="linebranchSummary">5/7</summary>
         <div class="linebranchContents">
           <div class="takenBranch">&check; Branch 1 taken 1 times.</div>
           <div class="takenBranch">&check; Branch 2 taken 1 times.</div>
           <div class="takenBranch">&check; Branch 5 taken 1 times.</div>
-          <div class="notTakenBranch">&cross; Branch 8 not taken.</div>
-          <div class="takenBranch">&check; Branch 9 taken 1 times.</div>
-          <div class="takenBranch">&check; Branch 10 taken 1 times.</div>
-          <div class="takenBranch">&check; Branch 11 taken 1 times.</div>
+          <div class="takenBranch">&check; Branch 8 taken 1 times.</div>
+          <div class="notTakenBranch">&cross; Branch 9 not taken.</div>
+          <div class="takenBranch">&check; Branch 10 taken 2 times.</div>
+          <div class="notTakenBranch">&cross; Branch 11 not taken.</div>
         </div>
         </details>
       </td>
