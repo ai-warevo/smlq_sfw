@@ -82,6 +82,7 @@ var namespaceaw_1_1smlq__sfw_1_1core =
     [ "StyleExample", "structaw_1_1smlq__sfw_1_1core_1_1StyleExample.html", "structaw_1_1smlq__sfw_1_1core_1_1StyleExample" ],
     [ "TcpEndpoint", "classaw_1_1smlq__sfw_1_1core_1_1TcpEndpoint.html", "classaw_1_1smlq__sfw_1_1core_1_1TcpEndpoint" ],
     [ "TelegramConfig", "structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html", "structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig" ],
+    [ "TempDir", "classaw_1_1smlq__sfw_1_1core_1_1TempDir.html", "classaw_1_1smlq__sfw_1_1core_1_1TempDir" ],
     [ "ToolCall", "structaw_1_1smlq__sfw_1_1core_1_1ToolCall.html", "structaw_1_1smlq__sfw_1_1core_1_1ToolCall" ],
     [ "ToolCatalog", "structaw_1_1smlq__sfw_1_1core_1_1ToolCatalog.html", "structaw_1_1smlq__sfw_1_1core_1_1ToolCatalog" ],
     [ "ToolInvocation", "structaw_1_1smlq__sfw_1_1core_1_1ToolInvocation.html", "structaw_1_1smlq__sfw_1_1core_1_1ToolInvocation" ],

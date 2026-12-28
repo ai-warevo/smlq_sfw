@@ -12,5 +12,6 @@ var dir_03fa57344e39ce74b8a6c408fc08e90e =
     [ "config_web_test.cpp", "config__web__test_8cpp.html", "config__web__test_8cpp" ],
     [ "core_test.cpp", "core__test_8cpp.html", "core__test_8cpp" ],
     [ "llm_client_test.cpp", "llm__client__test_8cpp.html", "llm__client__test_8cpp" ],
+    [ "scratch_dir.hpp", "core_2tests_2scratch__dir_8hpp.html", "core_2tests_2scratch__dir_8hpp" ],
     [ "test_trace_id.cpp", "test__trace__id_8cpp.html", "test__trace__id_8cpp" ]
 ];

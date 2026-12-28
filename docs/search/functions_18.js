@@ -71,9 +71,10 @@ var searchData=
   ['_7estopsource_68',['~StopSource',['../classaw_1_1smlq__sfw_1_1app_1_1StopSource.html#ac2b33acd833b51ce771d44b89bbb6318',1,'aw::smlq_sfw::app::StopSource']]],
   ['_7etcpstream_69',['~TcpStream',['../classaw_1_1smlq__sfw_1_1platform_1_1TcpStream.html#aa3987e95a630f79c7a2841550c67ae14',1,'aw::smlq_sfw::platform::TcpStream']]],
   ['_7etelemetry_70',['~Telemetry',['../classaw_1_1smlq__sfw_1_1telemetry_1_1Telemetry.html#ab972b2b69f630e11bf5de47d87e73d8a',1,'aw::smlq_sfw::telemetry::Telemetry']]],
-  ['_7etgchannel_71',['~TgChannel',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1TgChannel.html#a751cb5f6e47185016df4d919c1679f55',1,'aw::smlq_sfw::channel_tg::TgChannel']]],
-  ['_7ewait_72',['~Wait',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1PendingDownloads_1_1Wait.html#a942c82b68e707f87ea74fd4f00d1bbcc',1,'aw::smlq_sfw::channel_tg::PendingDownloads::Wait::~Wait()'],['../classaw_1_1smlq__sfw_1_1channel__tg_1_1PendingQueries_1_1Wait.html#a1d24086ca0f3a222c846b803faf8be69',1,'aw::smlq_sfw::channel_tg::PendingQueries::Wait::~Wait()']]],
-  ['_7ewebcontentsource_73',['~WebContentSource',['../classaw_1_1smlq__sfw_1_1infra_1_1web_1_1WebContentSource.html#add03c706c2caebc5cf37119fd5aeecb3',1,'aw::smlq_sfw::infra::web::WebContentSource']]],
-  ['_7ewyomingconnection_74',['~WyomingConnection',['../classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1WyomingConnection.html#ad76e405e32e826ecf857f81a2106f003',1,'aw::smlq_sfw::infra::speech::WyomingConnection']]],
-  ['_7ewyomingttsclient_75',['~WyomingTtsClient',['../classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1WyomingTtsClient.html#afefced9cdb1d488d129cd7f2dc339b14',1,'aw::smlq_sfw::infra::speech::WyomingTtsClient']]]
+  ['_7etempdir_71',['~TempDir',['../classaw_1_1smlq__sfw_1_1core_1_1TempDir.html#a9c64a2d075d58c3b531a03cf3222b63c',1,'aw::smlq_sfw::core::TempDir']]],
+  ['_7etgchannel_72',['~TgChannel',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1TgChannel.html#a751cb5f6e47185016df4d919c1679f55',1,'aw::smlq_sfw::channel_tg::TgChannel']]],
+  ['_7ewait_73',['~Wait',['../classaw_1_1smlq__sfw_1_1channel__tg_1_1PendingDownloads_1_1Wait.html#a942c82b68e707f87ea74fd4f00d1bbcc',1,'aw::smlq_sfw::channel_tg::PendingDownloads::Wait::~Wait()'],['../classaw_1_1smlq__sfw_1_1channel__tg_1_1PendingQueries_1_1Wait.html#a1d24086ca0f3a222c846b803faf8be69',1,'aw::smlq_sfw::channel_tg::PendingQueries::Wait::~Wait()']]],
+  ['_7ewebcontentsource_74',['~WebContentSource',['../classaw_1_1smlq__sfw_1_1infra_1_1web_1_1WebContentSource.html#add03c706c2caebc5cf37119fd5aeecb3',1,'aw::smlq_sfw::infra::web::WebContentSource']]],
+  ['_7ewyomingconnection_75',['~WyomingConnection',['../classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1WyomingConnection.html#ad76e405e32e826ecf857f81a2106f003',1,'aw::smlq_sfw::infra::speech::WyomingConnection']]],
+  ['_7ewyomingttsclient_76',['~WyomingTtsClient',['../classaw_1_1smlq__sfw_1_1infra_1_1speech_1_1WyomingTtsClient.html#afefced9cdb1d488d129cd7f2dc339b14',1,'aw::smlq_sfw::infra::speech::WyomingTtsClient']]]
 ];

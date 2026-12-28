@@ -547,6 +547,7 @@ var hierarchy =
     [ "aw::smlq_sfw::core::TelegramConfig", "structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html", null ],
     [ "channel_tg_test::TelegramConfig", "structchannel__tg__test_1_1TelegramConfig.html", null ],
     [ "TelegramConfig", "structTelegramConfig.html", null ],
+    [ "aw::smlq_sfw::core::TempDir", "classaw_1_1smlq__sfw_1_1core_1_1TempDir.html", null ],
     [ "aw::smlq_sfw::channel_tg::TokenBucket", "classaw_1_1smlq__sfw_1_1channel__tg_1_1TokenBucket.html", null ],
     [ "aw::smlq_sfw::core::ToolCall", "structaw_1_1smlq__sfw_1_1core_1_1ToolCall.html", null ],
     [ "aw::smlq_sfw::core::ToolCatalog", "structaw_1_1smlq__sfw_1_1core_1_1ToolCatalog.html", null ],

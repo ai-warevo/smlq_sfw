@@ -4,7 +4,7 @@ var searchData=
   ['schedule_2ehpp_1',['schedule.hpp',['../schedule_8hpp.html',1,'']]],
   ['scope_2ecpp_2',['scope.cpp',['../scope_8cpp.html',1,'']]],
   ['scope_2ehpp_3',['scope.hpp',['../scope_8hpp.html',1,'']]],
-  ['scratch_5fdir_2ehpp_4',['scratch_dir.hpp',['../domains_2channel__tg_2tests_2fixtures_2scratch__dir_8hpp.html',1,'(Global Namespace)'],['../infra_2speech_2tests_2scratch__dir_8hpp.html',1,'(Global Namespace)']]],
+  ['scratch_5fdir_2ehpp_4',['scratch_dir.hpp',['../core_2tests_2scratch__dir_8hpp.html',1,'(Global Namespace)'],['../domains_2channel__tg_2tests_2fixtures_2scratch__dir_8hpp.html',1,'(Global Namespace)'],['../infra_2speech_2tests_2scratch__dir_8hpp.html',1,'(Global Namespace)']]],
   ['scripted_5ftd_5fclient_2ecpp_5',['scripted_td_client.cpp',['../scripted__td__client_8cpp.html',1,'']]],
   ['scripted_5ftd_5fclient_2ehpp_6',['scripted_td_client.hpp',['../scripted__td__client_8hpp.html',1,'']]],
   ['search_5fchats_2ecpp_7',['search_chats.cpp',['../search__chats_8cpp.html',1,'']]],
