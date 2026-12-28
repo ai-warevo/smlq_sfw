@@ -403,6 +403,7 @@ var hierarchy =
     [ "channel_tg_test::OutgoingMessage", "structchannel__tg__test_1_1OutgoingMessage.html", null ],
     [ "OutgoingMessage", "structOutgoingMessage.html", null ],
     [ "aw::smlq_sfw::infra::comfy::OutputFile", "structaw_1_1smlq__sfw_1_1infra_1_1comfy_1_1OutputFile.html", null ],
+    [ "aw::smlq_sfw::platform::OwnerOnlyFile", "structaw_1_1smlq__sfw_1_1platform_1_1OwnerOnlyFile.html", null ],
     [ "aw::smlq_sfw::telemetry::MetricsServer::Pages", "structaw_1_1smlq__sfw_1_1telemetry_1_1MetricsServer_1_1Pages.html", null ],
     [ "aw::smlq_sfw::infra::web::PageText", "structaw_1_1smlq__sfw_1_1infra_1_1web_1_1PageText.html", null ],
     [ "aw::smlq_sfw::infra::mcp::StdioTransport::Impl::Pending", "structaw_1_1smlq__sfw_1_1infra_1_1mcp_1_1StdioTransport_1_1Impl_1_1Pending.html", null ],

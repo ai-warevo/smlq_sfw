@@ -480,6 +480,7 @@ var annotated_dup =
           [ "ChildProcess", "classaw_1_1smlq__sfw_1_1platform_1_1ChildProcess.html", "classaw_1_1smlq__sfw_1_1platform_1_1ChildProcess" ],
           [ "FileWatch", "classaw_1_1smlq__sfw_1_1platform_1_1FileWatch.html", "classaw_1_1smlq__sfw_1_1platform_1_1FileWatch" ],
           [ "LocalCalendar", "structaw_1_1smlq__sfw_1_1platform_1_1LocalCalendar.html", "structaw_1_1smlq__sfw_1_1platform_1_1LocalCalendar" ],
+          [ "OwnerOnlyFile", "structaw_1_1smlq__sfw_1_1platform_1_1OwnerOnlyFile.html", "structaw_1_1smlq__sfw_1_1platform_1_1OwnerOnlyFile" ],
           [ "PrivateDirectory", "structaw_1_1smlq__sfw_1_1platform_1_1PrivateDirectory.html", "structaw_1_1smlq__sfw_1_1platform_1_1PrivateDirectory" ],
           [ "ScopedEchoOff", "classaw_1_1smlq__sfw_1_1platform_1_1ScopedEchoOff.html", "classaw_1_1smlq__sfw_1_1platform_1_1ScopedEchoOff" ],
           [ "ScopedSignalHandlers", "classaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers.html", "classaw_1_1smlq__sfw_1_1platform_1_1ScopedSignalHandlers" ],

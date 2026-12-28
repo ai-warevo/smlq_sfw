@@ -126,6 +126,7 @@ Classes</h2></td></tr>
 <tr class="memitem:FileWatch" id="r_FileWatch"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1platform_1_1FileWatch.html">FileWatch</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Watches one file's name for changes.  <a href="classaw_1_1smlq__sfw_1_1platform_1_1FileWatch.html#details">More...</a><br /></td></tr>
 <tr class="memitem:LocalCalendar" id="r_LocalCalendar"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1platform_1_1LocalCalendar.html">LocalCalendar</a></td></tr>
+<tr class="memitem:OwnerOnlyFile" id="r_OwnerOnlyFile"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1platform_1_1OwnerOnlyFile.html">OwnerOnlyFile</a></td></tr>
 <tr class="memitem:PrivateDirectory" id="r_PrivateDirectory"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structaw_1_1smlq__sfw_1_1platform_1_1PrivateDirectory.html">PrivateDirectory</a></td></tr>
 <tr class="memitem:ScopedEchoOff" id="r_ScopedEchoOff"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classaw_1_1smlq__sfw_1_1platform_1_1ScopedEchoOff.html">ScopedEchoOff</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Turns terminal echo off for its lifetime when <span class="tt">disable</span> is set and standard input is a terminal; restores the previous mode on destruction.  <a href="classaw_1_1smlq__sfw_1_1platform_1_1ScopedEchoOff.html#details">More...</a><br /></td></tr>
@@ -158,6 +159,10 @@ Functions</h2></td></tr>
 <tr class="memdesc:a6f49ac10ea6ff6a2e7da3caa2a99111c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets <span class="tt">name</span> to <span class="tt">value</span>.  <br /></td></tr>
 <tr class="memitem:a884991bf4d63a7c1648e3918319e95fd" id="r_a884991bf4d63a7c1648e3918319e95fd"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a884991bf4d63a7c1648e3918319e95fd">unset_env</a> (std::string_view name)</td></tr>
 <tr class="memdesc:a884991bf4d63a7c1648e3918319e95fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Removes <span class="tt">name</span> from the environment.  <br /></td></tr>
+<tr class="memitem:a0f059c5444a4b04ce39221b70cd09ce6" id="r_a0f059c5444a4b04ce39221b70cd09ce6"><td class="memItemLeft">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1platform_1_1OwnerOnlyFile.html">OwnerOnlyFile</a>, std::error_code &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a0f059c5444a4b04ce39221b70cd09ce6">restrict_to_owner</a> (const std::filesystem::path &amp;path)</td></tr>
+<tr class="memdesc:a0f059c5444a4b04ce39221b70cd09ce6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Makes the regular file at <span class="tt">path</span> one only the owner may read or write, and reports what it had to do.  <br /></td></tr>
+<tr class="memitem:a751fec2433f9afeddb7a8ffe0d0e4313" id="r_a751fec2433f9afeddb7a8ffe0d0e4313"><td class="memItemLeft">std::expected&lt; bool, std::error_code &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a751fec2433f9afeddb7a8ffe0d0e4313">file_is_owner_only</a> (const std::filesystem::path &amp;path)</td></tr>
+<tr class="memdesc:a751fec2433f9afeddb7a8ffe0d0e4313"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether <span class="tt">path</span> names a regular file whose group and other permission bits are clear (POSIX: mode 0600 or narrower).  <br /></td></tr>
 <tr class="memitem:af6569e811c0922957e6f53e97b2a5eb0" id="r_af6569e811c0922957e6f53e97b2a5eb0"><td class="memItemLeft">std::expected&lt; <a class="el" href="classaw_1_1smlq__sfw_1_1platform_1_1FileWatch.html">FileWatch</a>, std::error_code &gt;&#160;</td><td class="memItemRight"><a class="el" href="#af6569e811c0922957e6f53e97b2a5eb0">watch_file</a> (const std::filesystem::path &amp;path)</td></tr>
 <tr class="memdesc:af6569e811c0922957e6f53e97b2a5eb0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Watches <span class="tt">path</span>'s name — which need not exist yet, so a configuration file can be created under the watch — and reports an error when the host cannot watch its directory or when the path names no file at all.  <br /></td></tr>
 <tr class="memitem:a9771e567143732fccd9aa6c41fe76330" id="r_a9771e567143732fccd9aa6c41fe76330"><td class="memItemLeft">std::optional&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1platform_1_1LocalCalendar.html">LocalCalendar</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a9771e567143732fccd9aa6c41fe76330">local_calendar</a> (std::int64_t unix_seconds) noexcept</td></tr>
@@ -291,6 +296,36 @@ Functions</h2></td></tr>
 
 <p>Makes <span class="tt">path</span> a directory — creating it and any missing parents — that only the owner may enter, and reports what it had to do. </p>
 <p>POSIX: mode 0700; an existing directory with group or other bits is chmod'ed (<span class="tt">tightened</span>). Windows: the leaf's DACL is replaced with a protected one that grants the owner full access and nobody else anything; an existing directory whose DACL let anyone else in is replaced and reported as <span class="tt">tightened</span>. Only the leaf is restricted on either half — the parents keep the modes and ACLs they arrived with. Failure (a read-only parent, a regular file in its place, a DACL that cannot be written) is reported through the error code. </p>
+
+</div>
+</div>
+<a id="a751fec2433f9afeddb7a8ffe0d0e4313" name="a751fec2433f9afeddb7a8ffe0d0e4313"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a751fec2433f9afeddb7a8ffe0d0e4313">&#9670;&#160;</a></span>file_is_owner_only()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::expected&lt; bool, std::error_code &gt; aw::smlq_sfw::platform::file_is_owner_only </td>
+          <td>(</td>
+          <td class="paramtype">const std::filesystem::path &amp;</td>          <td class="paramname"><span class="paramname"><em>path</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Whether <span class="tt">path</span> names a regular file whose group and other permission bits are clear (POSIX: mode 0600 or narrower). </p>
+<p>A missing path is an error; a path that is not a regular file answers <span class="tt">false</span>. Windows: <span class="tt">std::errc::not_supported</span>. </p>
+
+<p class="definition">Definition at line <a class="el" href="posix_2file__mode_8cpp_source.html#l00062">62</a> of file <a class="el" href="posix_2file__mode_8cpp_source.html">file_mode.cpp</a>.</p>
 
 </div>
 </div>
@@ -431,6 +466,36 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="posix_2signal_8cpp_source.html#l00032">32</a> of file <a class="el" href="posix_2signal_8cpp_source.html">signal.cpp</a>.</p>
+
+</div>
+</div>
+<a id="a0f059c5444a4b04ce39221b70cd09ce6" name="a0f059c5444a4b04ce39221b70cd09ce6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0f059c5444a4b04ce39221b70cd09ce6">&#9670;&#160;</a></span>restrict_to_owner()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::expected&lt; <a class="el" href="structaw_1_1smlq__sfw_1_1platform_1_1OwnerOnlyFile.html">OwnerOnlyFile</a>, std::error_code &gt; aw::smlq_sfw::platform::restrict_to_owner </td>
+          <td>(</td>
+          <td class="paramtype">const std::filesystem::path &amp;</td>          <td class="paramname"><span class="paramname"><em>path</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Makes the regular file at <span class="tt">path</span> one only the owner may read or write, and reports what it had to do. </p>
+<p>POSIX: a missing file is created with mode 0600 — whatever the umask, and with no instant in which anyone else can read it — and an existing regular file is set to exactly 0600, so one the owner had made read-only becomes writable again. <span class="tt">tightened</span> reports only cleared group or other bits, so that last change comes without a <span class="tt">Warn</span>. A symlink is followed, as fopen follows it; a dangling one is refused and nothing is created where it points. A path that is not a regular file (a directory, a device) is refused untouched. Windows: not supported (<span class="tt">std::errc::not_supported</span>) — the owner-only directory <a class="el" href="#ad3c9d83f3a3f0f6883e66d79b7f0a2d2" title="Makes path a directory — creating it and any missing parents — that only the owner may enter,...">ensure_private_directory()</a> makes is the protection there. Every failure is reported through the error code. </p>
+
+<p class="definition">Definition at line <a class="el" href="posix_2file__mode_8cpp_source.html#l00029">29</a> of file <a class="el" href="posix_2file__mode_8cpp_source.html">file_mode.cpp</a>.</p>
 
 </div>
 </div>
