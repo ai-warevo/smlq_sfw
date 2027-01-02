@@ -1,5 +1,11 @@
 var NAVTREEINDEX36 =
 {
+"structaw_1_1smlq__sfw_1_1core_1_1CreateSupergroupCommand.html#adc580d0a1a21c449ed6049d8b472a9ac":[47,0,0,0,3,16,2],
+"structaw_1_1smlq__sfw_1_1core_1_1DeferredTurn.html":[45,0,0,0,3,17],
+"structaw_1_1smlq__sfw_1_1core_1_1DeferredTurn.html":[47,0,0,0,3,17],
+"structaw_1_1smlq__sfw_1_1core_1_1DeferredTurn.html#a0f3a0a8ea66e8402c90eec6ba548591e":[45,0,0,0,3,17,1],
+"structaw_1_1smlq__sfw_1_1core_1_1DeferredTurn.html#a0f3a0a8ea66e8402c90eec6ba548591e":[47,0,0,0,3,17,1],
+"structaw_1_1smlq__sfw_1_1core_1_1DeferredTurn.html#a13887ef296cd3e3a9022fd67f9f965bf":[45,0,0,0,3,17,4],
 "structaw_1_1smlq__sfw_1_1core_1_1DeferredTurn.html#a13887ef296cd3e3a9022fd67f9f965bf":[47,0,0,0,3,17,4],
 "structaw_1_1smlq__sfw_1_1core_1_1DeferredTurn.html#a283fad8ee8381219f9eb982e30bb766d":[45,0,0,0,3,17,6],
 "structaw_1_1smlq__sfw_1_1core_1_1DeferredTurn.html#a283fad8ee8381219f9eb982e30bb766d":[47,0,0,0,3,17,6],
@@ -243,11 +249,5 @@ var NAVTREEINDEX36 =
 "structaw_1_1smlq__sfw_1_1core_1_1MediaConfig.html#ad7c223d6d761f60274689f4a7c782b32":[47,0,0,0,3,51,5],
 "structaw_1_1smlq__sfw_1_1core_1_1MediaConfig.html#ae3d714e4ed0b65ed00c2fb1e5d39e6a4":[45,0,0,0,3,51,4],
 "structaw_1_1smlq__sfw_1_1core_1_1MediaConfig.html#ae3d714e4ed0b65ed00c2fb1e5d39e6a4":[47,0,0,0,3,51,4],
-"structaw_1_1smlq__sfw_1_1core_1_1MediaTranscriptionConfig.html":[45,0,0,0,3,52],
-"structaw_1_1smlq__sfw_1_1core_1_1MediaTranscriptionConfig.html":[47,0,0,0,3,52],
-"structaw_1_1smlq__sfw_1_1core_1_1MediaTranscriptionConfig.html#a5cee5480cfde2289d2700cf5708ce689":[45,0,0,0,3,52,0],
-"structaw_1_1smlq__sfw_1_1core_1_1MediaTranscriptionConfig.html#a5cee5480cfde2289d2700cf5708ce689":[47,0,0,0,3,52,0],
-"structaw_1_1smlq__sfw_1_1core_1_1MediaTranscriptionConfig.html#a61644558f443e6e5de1c2fe3cb0021db":[45,0,0,0,3,52,1],
-"structaw_1_1smlq__sfw_1_1core_1_1MediaTranscriptionConfig.html#a61644558f443e6e5de1c2fe3cb0021db":[47,0,0,0,3,52,1],
-"structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html":[45,0,0,0,3,53]
+"structaw_1_1smlq__sfw_1_1core_1_1MediaTranscriptionConfig.html":[45,0,0,0,3,52]
 };

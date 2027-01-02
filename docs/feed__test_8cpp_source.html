@@ -221,42 +221,55 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('feed__test_8cp
 <div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>}</div>
 </div>
 <div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span> </div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span><span class="comment">/* A feed with more items than a poll reads yields the first kMaxFeedItems and no more; a body that is not a feed —</span></div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span><span class="comment">   an HTML page, a JSON document, an empty one — is refused by name. */</span></div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span><span class="comment">/* A body that ends inside an item — a fetch cut short — yields the items closed before it and no half one: an item is</span></div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span><span class="comment">   made at its close tag or not at all. */</span></div>
 <div class="foldopen" id="foldopen00104" data-start="{" data-end="}">
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1web.html#a3364be3526ec894f951344d27ab95255">  104</a></span><a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1web.html#ae10dc1bb9bb7906a9e74aa16f33106d0">TEST_CASE</a>(<span class="stringliteral">&quot;web: a feed yields at most the contract&#39;s items, and a body that is no feed is refused&quot;</span>, <span class="stringliteral">&quot;[web]&quot;</span>) {</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    std::string many = <span class="stringliteral">&quot;&lt;rss&gt;&lt;channel&gt;&quot;</span>;</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; 60; ++i)</div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>        many += <span class="stringliteral">&quot;&lt;item&gt;&lt;title&gt;Item &quot;</span> + std::to_string(i) + <span class="stringliteral">&quot;&lt;/title&gt;&lt;link&gt;https://e.com/&quot;</span> + std::to_string(i) +</div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>                <span class="stringliteral">&quot;&lt;/link&gt;&lt;/item&gt;&quot;</span>;</div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>    many += <span class="stringliteral">&quot;&lt;/channel&gt;&lt;/rss&gt;&quot;</span>;</div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>    <span class="keyword">const</span> <span class="keyword">auto</span> items = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1web.html#a16987ba269a65dccc7aea7527aa255a1">parse_feed</a>(many);</div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>    REQUIRE(items);</div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    REQUIRE(items-&gt;size() == <a class="code hl_variable" href="namespaceaw_1_1smlq__sfw_1_1core_1_1web.html#a2fa9746d4037d5d6c91cd5ec5ed3e87f">core::web::kMaxFeedItems</a>);</div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>    CHECK(items-&gt;back().title == <span class="stringliteral">&quot;Item 49&quot;</span>);</div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span> </div>
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keywordtype">char</span>* body : {<span class="stringliteral">&quot;&lt;html&gt;&lt;body&gt;&lt;p&gt;A page&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;&quot;</span>, <span class="stringliteral">&quot;{\&quot;json\&quot;: true}&quot;</span>, <span class="stringliteral">&quot;&quot;</span>, <span class="stringliteral">&quot;&lt;rss&quot;</span>,</div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>                             <span class="stringliteral">&quot;&lt;feed xmlns=\&quot;http://www.w3.org/2005/Atom\&quot;&gt;&lt;title&gt;no entries&lt;/title&gt;&quot;</span>}) {</div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>        <span class="keyword">const</span> <span class="keyword">auto</span> not_a_feed = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1web.html#a16987ba269a65dccc7aea7527aa255a1">parse_feed</a>(body);</div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>        <span class="keywordflow">if</span> (std::string_view{body}.starts_with(<span class="stringliteral">&quot;&lt;feed&quot;</span>)) {</div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>            <span class="comment">/* An Atom feed with no entry is a feed with no items, not a refusal. */</span></div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>            REQUIRE(not_a_feed);</div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>            CHECK(not_a_feed-&gt;empty());</div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>        } <span class="keywordflow">else</span> {</div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>            INFO(body);</div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>            REQUIRE(!not_a_feed);</div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>            CHECK(not_a_feed.error() == <span class="stringliteral">&quot;not an RSS or Atom feed&quot;</span>);</div>
-<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>        }</div>
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    }</div>
-<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>    <span class="comment">/* A feed in another encoding is refused as a page would be. */</span></div>
-<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>    <span class="keyword">const</span> <span class="keyword">auto</span> foreign = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1web.html#a16987ba269a65dccc7aea7527aa255a1">parse_feed</a>(<span class="stringliteral">&quot;&lt;rss&gt;&lt;channel&gt;&lt;item&gt;&lt;title&gt;\xCF\xF0\xE8\xE2\xE5\xF2, \xEA\xE0\xEA &quot;</span></div>
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>                                    <span class="stringliteral">&quot;\xE4\xE5\xEB\xE0&lt;/title&gt;&lt;/item&gt;&lt;/channel&gt;&lt;/rss&gt;&quot;</span>);</div>
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>    REQUIRE(!foreign);</div>
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>    CHECK(foreign.error() == <span class="stringliteral">&quot;the feed is not UTF-8 text&quot;</span>);</div>
-<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>}</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1web.html#ac45417023fd7d1fef0d3c3909ffd8ad4">  104</a></span><a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1web.html#ae10dc1bb9bb7906a9e74aa16f33106d0">TEST_CASE</a>(<span class="stringliteral">&quot;web: an item cut before its close is no item&quot;</span>, <span class="stringliteral">&quot;[web]&quot;</span>) {</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    <span class="keyword">constexpr</span> std::string_view marker = <span class="stringliteral">&quot;&lt;item&gt;&lt;title&gt;Four&quot;</span>;</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    <span class="keyword">const</span> <span class="keyword">auto</span> cut = kRss.substr(0, kRss.find(marker) + marker.size());</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>    <span class="keyword">const</span> <span class="keyword">auto</span> items = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1web.html#a16987ba269a65dccc7aea7527aa255a1">parse_feed</a>(cut);</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>    REQUIRE(items);</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>    REQUIRE(items-&gt;size() == 3);</div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>    CHECK(items-&gt;at(2).title == <span class="stringliteral">&quot;Third, CDATA title&quot;</span>);</div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>}</div>
 </div>
-<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span> </div>
-<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>} <span class="comment">// namespace aw::smlq_sfw::infra::web</span></div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span> </div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span><span class="comment">/* A feed with more items than a poll reads yields the first kMaxFeedItems and no more; a body that is not a feed —</span></div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span><span class="comment">   an HTML page, a JSON document, an empty one — is refused by name. */</span></div>
+<div class="foldopen" id="foldopen00115" data-start="{" data-end="}">
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno"><a class="line" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1web.html#a3364be3526ec894f951344d27ab95255">  115</a></span><a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1web.html#ae10dc1bb9bb7906a9e74aa16f33106d0">TEST_CASE</a>(<span class="stringliteral">&quot;web: a feed yields at most the contract&#39;s items, and a body that is no feed is refused&quot;</span>, <span class="stringliteral">&quot;[web]&quot;</span>) {</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>    std::string many = <span class="stringliteral">&quot;&lt;rss&gt;&lt;channel&gt;&quot;</span>;</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; 60; ++i)</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>        many += <span class="stringliteral">&quot;&lt;item&gt;&lt;title&gt;Item &quot;</span> + std::to_string(i) + <span class="stringliteral">&quot;&lt;/title&gt;&lt;link&gt;https://e.com/&quot;</span> + std::to_string(i) +</div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>                <span class="stringliteral">&quot;&lt;/link&gt;&lt;/item&gt;&quot;</span>;</div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>    many += <span class="stringliteral">&quot;&lt;/channel&gt;&lt;/rss&gt;&quot;</span>;</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>    <span class="keyword">const</span> <span class="keyword">auto</span> items = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1web.html#a16987ba269a65dccc7aea7527aa255a1">parse_feed</a>(many);</div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    REQUIRE(items);</div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>    REQUIRE(items-&gt;size() == <a class="code hl_variable" href="namespaceaw_1_1smlq__sfw_1_1core_1_1web.html#a2fa9746d4037d5d6c91cd5ec5ed3e87f">core::web::kMaxFeedItems</a>);</div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    CHECK(items-&gt;back().title == <span class="stringliteral">&quot;Item 49&quot;</span>);</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span> </div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keywordtype">char</span>* body : {<span class="stringliteral">&quot;&lt;html&gt;&lt;body&gt;&lt;p&gt;A page&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;&quot;</span>, <span class="stringliteral">&quot;{\&quot;json\&quot;: true}&quot;</span>, <span class="stringliteral">&quot;&quot;</span>, <span class="stringliteral">&quot;&lt;rss&quot;</span>,</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>                             <span class="stringliteral">&quot;&lt;feed xmlns=\&quot;http://www.w3.org/2005/Atom\&quot;&gt;&lt;title&gt;no entries&lt;/title&gt;&quot;</span>}) {</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>        <span class="keyword">const</span> <span class="keyword">auto</span> not_a_feed = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1web.html#a16987ba269a65dccc7aea7527aa255a1">parse_feed</a>(body);</div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>        <span class="keywordflow">if</span> (std::string_view{body}.starts_with(<span class="stringliteral">&quot;&lt;feed&quot;</span>)) {</div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>            <span class="comment">/* An Atom feed with no entry is a feed with no items, not a refusal. */</span></div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>            REQUIRE(not_a_feed);</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>            CHECK(not_a_feed-&gt;empty());</div>
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>            INFO(body);</div>
+<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>            REQUIRE(!not_a_feed);</div>
+<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>            CHECK(not_a_feed.error() == <span class="stringliteral">&quot;not an RSS or Atom feed&quot;</span>);</div>
+<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>        }</div>
+<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>    }</div>
+<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>    <span class="comment">/* A feed in another encoding is refused as a page would be. */</span></div>
+<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>    <span class="keyword">const</span> <span class="keyword">auto</span> foreign = <a class="code hl_function" href="namespaceaw_1_1smlq__sfw_1_1infra_1_1web.html#a16987ba269a65dccc7aea7527aa255a1">parse_feed</a>(<span class="stringliteral">&quot;&lt;rss&gt;&lt;channel&gt;&lt;item&gt;&lt;title&gt;\xCF\xF0\xE8\xE2\xE5\xF2, \xEA\xE0\xEA &quot;</span></div>
+<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>                                    <span class="stringliteral">&quot;\xE4\xE5\xEB\xE0&lt;/title&gt;&lt;/item&gt;&lt;/channel&gt;&lt;/rss&gt;&quot;</span>);</div>
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>    REQUIRE(!foreign);</div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>    CHECK(foreign.error() == <span class="stringliteral">&quot;the feed is not UTF-8 text&quot;</span>);</div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>}</div>
+</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span> </div>
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>} <span class="comment">// namespace aw::smlq_sfw::infra::web</span></div>
 <div class="ttc" id="afeed_8hpp_html"><div class="ttname"><a href="feed_8hpp.html">feed.hpp</a></div><div class="ttdoc">parse_feed — the items of an RSS 2.0 or Atom document out of its XML: title, link and the HTML one it...</div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1core_1_1web_html_a2fa9746d4037d5d6c91cd5ec5ed3e87f"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1core_1_1web.html#a2fa9746d4037d5d6c91cd5ec5ed3e87f">aw::smlq_sfw::core::web::kMaxFeedItems</a></div><div class="ttdeci">constexpr std::size_t kMaxFeedItems</div><div class="ttdef"><b>Definition</b> <a href="iweb__content__source_8hpp_source.html#l00033">iweb_content_source.hpp:33</a></div></div>
 <div class="ttc" id="anamespaceaw_1_1smlq__sfw_1_1infra_1_1web_html"><div class="ttname"><a href="namespaceaw_1_1smlq__sfw_1_1infra_1_1web.html">aw::smlq_sfw::infra::web</a></div><div class="ttdef"><b>Definition</b> <a href="web__content__source_8hpp_source.html#l00024">web_content_source.hpp:24</a></div></div>

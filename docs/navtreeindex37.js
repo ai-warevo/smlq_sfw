@@ -1,5 +1,11 @@
 var NAVTREEINDEX37 =
 {
+"structaw_1_1smlq__sfw_1_1core_1_1MediaTranscriptionConfig.html":[47,0,0,0,3,52],
+"structaw_1_1smlq__sfw_1_1core_1_1MediaTranscriptionConfig.html#a5cee5480cfde2289d2700cf5708ce689":[45,0,0,0,3,52,0],
+"structaw_1_1smlq__sfw_1_1core_1_1MediaTranscriptionConfig.html#a5cee5480cfde2289d2700cf5708ce689":[47,0,0,0,3,52,0],
+"structaw_1_1smlq__sfw_1_1core_1_1MediaTranscriptionConfig.html#a61644558f443e6e5de1c2fe3cb0021db":[45,0,0,0,3,52,1],
+"structaw_1_1smlq__sfw_1_1core_1_1MediaTranscriptionConfig.html#a61644558f443e6e5de1c2fe3cb0021db":[47,0,0,0,3,52,1],
+"structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html":[45,0,0,0,3,53],
 "structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html":[47,0,0,0,3,53],
 "structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html#a541d90308136c353698a19c7ba02a8b7":[45,0,0,0,3,53,4],
 "structaw_1_1smlq__sfw_1_1core_1_1MemoryMessage.html#a541d90308136c353698a19c7ba02a8b7":[47,0,0,0,3,53,4],
@@ -243,11 +249,5 @@ var NAVTREEINDEX37 =
 "structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html#a83f2f59f3fefac800d42f845adc5c988":[47,0,0,0,3,81,0],
 "structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html#a85e6be110691496d9cc388d05f877657":[45,0,0,0,3,81,13],
 "structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html#a85e6be110691496d9cc388d05f877657":[47,0,0,0,3,81,13],
-"structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html#a869843ae7d9916934b4d20af13463cd9":[45,0,0,0,3,81,14],
-"structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html#a869843ae7d9916934b4d20af13463cd9":[47,0,0,0,3,81,14],
-"structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html#aa96653aa4511266f0e948421417f90da":[45,0,0,0,3,81,7],
-"structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html#aa96653aa4511266f0e948421417f90da":[47,0,0,0,3,81,7],
-"structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html#aafe897ae0865769fdc6009d77806f458":[45,0,0,0,3,81,3],
-"structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html#aafe897ae0865769fdc6009d77806f458":[47,0,0,0,3,81,3],
-"structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html#ab4ce446903d54657b6cd251f74d89693":[45,0,0,0,3,81,2]
+"structaw_1_1smlq__sfw_1_1core_1_1TelegramConfig.html#a869843ae7d9916934b4d20af13463cd9":[45,0,0,0,3,81,14]
 };

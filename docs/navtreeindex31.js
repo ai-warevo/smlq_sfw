@@ -1,5 +1,11 @@
 var NAVTREEINDEX31 =
 {
+"structaw_1_1smlq__sfw_1_1brain_1_1Rig.html#af64a735c8d16115317b162bae92b3f25":[47,0,0,0,1,41,10],
+"structaw_1_1smlq__sfw_1_1brain_1_1SentReply.html":[45,0,0,0,1,43],
+"structaw_1_1smlq__sfw_1_1brain_1_1SentReply.html":[47,0,0,0,1,42],
+"structaw_1_1smlq__sfw_1_1brain_1_1SentReply.html#a270ffc518f11a3e9941316db3634f3d9":[45,0,0,0,1,43,2],
+"structaw_1_1smlq__sfw_1_1brain_1_1SentReply.html#a270ffc518f11a3e9941316db3634f3d9":[47,0,0,0,1,42,2],
+"structaw_1_1smlq__sfw_1_1brain_1_1SentReply.html#ac8c1452488533218e61dfe8695624499":[45,0,0,0,1,43,1],
 "structaw_1_1smlq__sfw_1_1brain_1_1SentReply.html#ac8c1452488533218e61dfe8695624499":[47,0,0,0,1,42,1],
 "structaw_1_1smlq__sfw_1_1brain_1_1SentReply.html#ac9923f8faf3fcbca909d80457057b198":[45,0,0,0,1,43,0],
 "structaw_1_1smlq__sfw_1_1brain_1_1SentReply.html#ac9923f8faf3fcbca909d80457057b198":[47,0,0,0,1,42,0],
@@ -243,11 +249,5 @@ var NAVTREEINDEX31 =
 "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1CountingTelemetry.html#a9b1ac7c4ff971419b5ed412a13572b40":[47,0,0,0,1,1,6,11],
 "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1CountingTelemetry.html#aa74ab30384f9341a7cf571e621b0ca5a":[45,0,0,0,1,2,6,8],
 "structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1CountingTelemetry.html#aa74ab30384f9341a7cf571e621b0ca5a":[47,0,0,0,1,1,6,8],
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1CountingTelemetry.html#aae36a8fbd7355a1526eca763e195e318":[45,0,0,0,1,2,6,2],
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1CountingTelemetry.html#aae36a8fbd7355a1526eca763e195e318":[47,0,0,0,1,1,6,2],
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1CountingTelemetry.html#ab54527cd8b1cd4722a723b22de955f7f":[45,0,0,0,1,2,6,25],
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1CountingTelemetry.html#ab54527cd8b1cd4722a723b22de955f7f":[47,0,0,0,1,1,6,25],
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1CountingTelemetry.html#ab7484b15126193b90f5d83cf0982d800":[45,0,0,0,1,2,6,3],
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1CountingTelemetry.html#ab7484b15126193b90f5d83cf0982d800":[47,0,0,0,1,1,6,3],
-"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1CountingTelemetry.html#abbf2d51f6ba913ad26c065862413aab5":[45,0,0,0,1,2,6,29]
+"structaw_1_1smlq__sfw_1_1brain_1_1testing_1_1CountingTelemetry.html#aae36a8fbd7355a1526eca763e195e318":[45,0,0,0,1,2,6,2]
 };

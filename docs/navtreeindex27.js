@@ -1,5 +1,11 @@
 var NAVTREEINDEX27 =
 {
+"sections_8hpp_source.html":[48,0,5,0,1,0,15],
+"seen__messages_8hpp.html":[48,0,5,1,1,1,2,4],
+"seen__messages_8hpp_source.html":[48,0,5,1,1,1,2,4],
+"sender__limiter_8cpp.html":[48,0,5,1,1,1,3,2],
+"sender__limiter_8cpp_source.html":[48,0,5,1,1,1,3,2],
+"sender__limiter_8hpp.html":[48,0,5,1,1,1,3,3],
 "sender__limiter_8hpp_source.html":[48,0,5,1,1,1,3,3],
 "sha256_8cpp.html":[48,0,5,3,2,1,0],
 "sha256_8cpp_source.html":[48,0,5,3,2,1,0],
@@ -92,8 +98,8 @@ var NAVTREEINDEX27 =
 "sse__reader_8hpp_source.html":[48,0,5,2,2,0,0,2],
 "sse__reader__test_8cpp.html":[48,0,5,2,2,2,4],
 "sse__reader__test_8cpp_source.html":[48,0,5,2,2,2,4],
-"stdio__fake_8hpp.html":[48,0,5,2,4,2,4],
-"stdio__fake_8hpp_source.html":[48,0,5,2,4,2,4],
+"stdio__fake_8hpp.html":[48,0,5,2,4,2,5],
+"stdio__fake_8hpp_source.html":[48,0,5,2,4,2,5],
 "stdio__transport_8cpp.html":[48,0,5,2,4,1,2,0],
 "stdio__transport_8cpp_source.html":[48,0,5,2,4,1,2,0],
 "stdio__transport_8hpp.html":[48,0,5,2,4,1,2,1],
@@ -243,11 +249,5 @@ var NAVTREEINDEX27 =
 "structFakeMemoryStore.html#add9f23eaba9e259897cbf720ba91fb91":[47,0,16,8],
 "structFakeMemoryStore.html#adda7b0fb80831048fd0d59f4a05fd179":[47,0,16,33],
 "structFakeMemoryStore.html#ae74ddba3c9c76b7547bb3b72d74ed8ec":[47,0,16,24],
-"structFakeMemoryStore.html#ae8ed535b316eb3b56d0debf1932f96b9":[47,0,16,40],
-"structFakeMemoryStore.html#aeb37e42417d3615a52d03e56b68d4d70":[47,0,16,15],
-"structFakeMemoryStore.html#af20e05de178c78cf1be68628021b5532":[47,0,16,31],
-"structFakeMemoryStore.html#af31e67e6431e6e5c2ea5266ecbfe2afb":[47,0,16,28],
-"structFakeMemoryStore.html#afcd70cdbb7bd8ce8c0a147b8037352cb":[47,0,16,19],
-"structFakeMemoryStore_1_1Attached.html":[47,0,16,1],
-"structFakeMemoryStore_1_1Attached.html#a1fbf095be13d4a7c9caa16c026232761":[47,0,16,1,1]
+"structFakeMemoryStore.html#ae8ed535b316eb3b56d0debf1932f96b9":[47,0,16,40]
 };

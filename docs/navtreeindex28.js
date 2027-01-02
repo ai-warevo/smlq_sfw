@@ -1,5 +1,11 @@
 var NAVTREEINDEX28 =
 {
+"structFakeMemoryStore.html#aeb37e42417d3615a52d03e56b68d4d70":[47,0,16,15],
+"structFakeMemoryStore.html#af20e05de178c78cf1be68628021b5532":[47,0,16,31],
+"structFakeMemoryStore.html#af31e67e6431e6e5c2ea5266ecbfe2afb":[47,0,16,28],
+"structFakeMemoryStore.html#afcd70cdbb7bd8ce8c0a147b8037352cb":[47,0,16,19],
+"structFakeMemoryStore_1_1Attached.html":[47,0,16,1],
+"structFakeMemoryStore_1_1Attached.html#a1fbf095be13d4a7c9caa16c026232761":[47,0,16,1,1],
 "structFakeMemoryStore_1_1Attached.html#a37ed79235dda5a6f6ebd24b5b0e215d9":[47,0,16,1,0],
 "structFakeMemoryStore_1_1Attached.html#affdc2f51b9f65671d6ac7efa106b007e":[47,0,16,1,2],
 "structFakeMemoryStore_1_1KeywordQuery.html":[47,0,16,2],
@@ -243,11 +249,5 @@ var NAVTREEINDEX28 =
 "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1EventSink_1_1Received.html#a5db98f8cdd3ef617528e67f11b4d963a":[47,0,0,0,0,0,0,4,0,1],
 "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1EventSink_1_1Received.html#a9faa966f45f1ce29037ce56cdfd9ac2e":[45,0,0,0,0,0,0,4,0,0],
 "structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1EventSink_1_1Received.html#a9faa966f45f1ce29037ce56cdfd9ac2e":[47,0,0,0,0,0,0,4,0,0],
-"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeLlm.html":[45,0,0,0,0,0,0,2],
-"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeLlm.html":[47,0,0,0,0,0,0,2],
-"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeLlm.html#a023beac14765c15a5e9d884b30eb70d6":[45,0,0,0,0,0,0,2,3],
-"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeLlm.html#a023beac14765c15a5e9d884b30eb70d6":[47,0,0,0,0,0,0,2,3],
-"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeLlm.html#a1eccad3754019f425f726edd538ab7a4":[45,0,0,0,0,0,0,2,1],
-"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeLlm.html#a1eccad3754019f425f726edd538ab7a4":[47,0,0,0,0,0,0,2,1],
-"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeLlm.html#a27720f5494117c57071b4f50fb2dbcc3":[45,0,0,0,0,0,0,2,0]
+"structaw_1_1smlq__sfw_1_1app_1_1testing_1_1web_1_1FakeLlm.html":[45,0,0,0,0,0,0,2]
 };

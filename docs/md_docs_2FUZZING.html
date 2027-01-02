@@ -128,7 +128,7 @@ Targets</h1>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">core_config_fuzz</span>  </td><td class="markdownTableBodyNone"><span class="tt"><a class="el" href="namespaceaw_1_1smlq__sfw_1_1core.html#aff957a14982d879ef1ccee2c0037691c" title="Parses the config JSON (all settings, including Telegram credentials).">core::parse_config</a></span>  </td><td class="markdownTableBodyNone">the config JSON, including every section and its bounds  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><span class="tt">core_telegram_text_fuzz</span>  </td><td class="markdownTableBodyNone"><span class="tt">Endpoint::parse</span>, <span class="tt">MetricsBind::parse</span>, <span class="tt">parse_proxy_link</span>, <span class="tt">parse_tdlib_db_key</span>, <span class="tt">is_tdlib_db_key_hex</span>, <span class="tt">parse_log_level</span>  </td><td class="markdownTableBodyNone">the text decoders a hand-edited config feeds  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">core_telegram_text_fuzz</span>  </td><td class="markdownTableBodyNone"><span class="tt">Endpoint::parse</span>, <span class="tt">MetricsBind::parse</span>, <span class="tt">TcpEndpoint::parse</span>, <span class="tt">parse_proxy_link</span>, <span class="tt">parse_tdlib_db_key</span>, <span class="tt">is_tdlib_db_key_hex</span>, <span class="tt">parse_log_level</span>  </td><td class="markdownTableBodyNone">the text decoders a hand-edited config feeds  </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">llm_completion_fuzz</span>  </td><td class="markdownTableBodyNone"><span class="tt">validate_completion</span>, <span class="tt">validate_schema_completion</span>  </td><td class="markdownTableBodyNone">the server's envelope and schema answer  </td></tr>
 <tr class="markdownTableRowEven">
@@ -140,8 +140,14 @@ Targets</h1>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">storage_export_fuzz</span>  </td><td class="markdownTableBodyNone"><span class="tt">parse_export</span>  </td><td class="markdownTableBodyNone">a Telegram export file, read whole  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><span class="tt">brain_token_budget_fuzz</span>  </td><td class="markdownTableBodyNone"><span class="tt">estimate_tokens</span>, <span class="tt">truncate_head</span>, <span class="tt">truncate_tail</span>  </td><td class="markdownTableBodyNone">a prompt and the token budget that cuts it  </td></tr>
+<td class="markdownTableBodyNone"><span class="tt">web_html_fuzz</span>  </td><td class="markdownTableBodyNone"><span class="tt">extract_html</span>, <span class="tt">html_to_text</span>, <span class="tt">cut_code_points</span>  </td><td class="markdownTableBodyNone">a public page's HTML and a feed item's markup, a text past the content cap included  </td></tr>
 <tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">web_feed_fuzz</span>  </td><td class="markdownTableBodyNone"><span class="tt">parse_feed</span>  </td><td class="markdownTableBodyNone">an RSS 2.0 or Atom feed's XML, read whole  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">mcp_codec_fuzz</span>  </td><td class="markdownTableBodyNone"><span class="tt">parse_json_result</span>, <span class="tt">parse_sse_result</span>, <span class="tt">media_type</span>, <span class="tt">parse_tool_list</span>, <span class="tt">parse_tool_result</span>  </td><td class="markdownTableBodyNone">a configured MCP server's answer: a JSON body, an event-stream body and its Content-Type  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">brain_token_budget_fuzz</span>  </td><td class="markdownTableBodyNone"><span class="tt">estimate_tokens</span>, <span class="tt">truncate_head</span>, <span class="tt">truncate_tail</span>  </td><td class="markdownTableBodyNone">a prompt and the token budget that cuts it  </td></tr>
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">channel_tg_outbound_text_fuzz</span>  </td><td class="markdownTableBodyNone"><span class="tt">split_message_text</span>  </td><td class="markdownTableBodyNone">a reply longer than Telegram's 4096-unit limit  </td></tr>
 </table>
 <p>A target is pure: no network, no file, no service, no runtime start. It returns instead of asserting, because the fuzzer treats an uncaught exception as a crash — which is the point: a parser's contract is an <span class="tt">expected</span>/<span class="tt">optional</span> answer for every byte sequence, and a throw is a bug in the parser, not in the target.</p>
